@@ -1,0 +1,163 @@
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { ArrowLeft, MapPin, Calendar, ThumbsUp, Check } from "lucide-react";
+import { loadPublicIssue } from "@/lib/publicIssues";
+import { lookupReport } from "@/lib/trackReport";
+import usePublicIssues from "@/hooks/usePublicIssues";
+import { getCategory } from "@/data/categories";
+import { formatDate } from "@/lib/format";
+import Button from "@/components/ui/Button";
+import StatusBadge from "@/components/ui/StatusBadge";
+import CategoryBadge from "@/components/ui/CategoryBadge";
+import IssuePhoto from "@/components/issues/IssuePhoto";
+import IssueActions from "@/components/issues/IssueActions";
+import IssueComments from "@/components/issues/IssueComments";
+import RelatedIssues from "@/components/issues/RelatedIssues";
+import usePageTitle from "@/hooks/usePageTitle";
+import NotFoundPage from "@/pages/NotFoundPage";
+
+const TIMELINE = [
+  { id: "pending", label: "Reported", note: "Waiting for review" },
+  { id: "verified", label: "Verified", note: "Confirmed by residents" },
+  { id: "in_progress", label: "In progress", note: "Work has started" },
+  { id: "resolved", label: "Resolved", note: "Marked as fixed" },
+];
+
+export default function IssueDetailPage() {
+  const { id } = useParams();
+  const { issues, loading } = usePublicIssues();
+  const cached = issues.find((item) => item.id === id);
+
+  const [single, setSingle] = useState({ id: null, issue: null });
+  useEffect(() => {
+    if (cached) return undefined;
+    let active = true;
+    loadPublicIssue(id)
+      .then((found) => active && setSingle({ id, issue: found }))
+      .catch(() => active && setSingle({ id, issue: null }));
+    return () => {
+      active = false;
+    };
+  }, [id, cached]);
+  const issue = cached ?? (single.id === id ? single.issue : null);
+  const checking = !issue && (loading || single.id !== id);
+
+  const [dates, setDates] = useState({});
+  useEffect(() => {
+    setDates({});
+    if (!issue || issue.source !== "db") return undefined;
+    let active = true;
+    lookupReport(String(issue.refNo))
+      .then((record) => active && record && setDates(record.steps ?? {}))
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [issue?.id]);
+
+  usePageTitle(issue ? issue.title : checking ? "Loading report" : "Page not found");
+  if (checking) {
+    return (
+      <div className="container page-body">
+        <p className="priority__empty" role="status">
+          Loading report…
+        </p>
+      </div>
+    );
+  }
+  if (!issue) return <NotFoundPage />;
+
+  const category = getCategory(issue.category);
+  const reachedIndex = TIMELINE.findIndex((step) => step.id === issue.status);
+
+  return (
+    <div className="container page-body">
+      <Link to="/issues" className="back-link">
+        <ArrowLeft size={18} aria-hidden="true" />
+        All reports
+      </Link>
+
+      <div className="detail">
+        <article className="detail__main">
+          <div className="issue-card__meta">
+            <StatusBadge status={issue.status} />
+            <CategoryBadge category={issue.category} />
+            <span className="detail__ref">{issue.ref ?? issue.id}</span>
+          </div>
+          <h1 className="detail__title">{issue.title}</h1>
+
+          <IssuePhoto issue={issue} tall />
+
+          <h2 className="detail__heading">What was reported</h2>
+          <p className="detail__text">{issue.description}</p>
+
+          <dl className="facts">
+            <div>
+              <dt>
+                <MapPin size={16} aria-hidden="true" /> Location
+              </dt>
+              <dd>{issue.location}</dd>
+            </div>
+            <div>
+              <dt>
+                <Calendar size={16} aria-hidden="true" /> Reported on
+              </dt>
+              <dd>{formatDate(issue.date)}</dd>
+            </div>
+            <div>
+              <dt>
+                <ThumbsUp size={16} aria-hidden="true" /> Supporters
+              </dt>
+              <dd>{issue.supporters}</dd>
+            </div>
+            <div>
+              <dt>Category</dt>
+              <dd>{category.label}</dd>
+            </div>
+          </dl>
+        </article>
+
+        <aside className="detail__side">
+          <section className="card card--padded" aria-labelledby="progress-title">
+            <h2 className="card__title" id="progress-title">
+              Progress
+            </h2>
+            <ol className="timeline">
+              {TIMELINE.map((step, index) => {
+                const reached = index <= reachedIndex;
+                return (
+                  <li
+                    key={step.id}
+                    className={reached ? "timeline__step is-reached" : "timeline__step"}
+                    aria-current={index === reachedIndex ? "step" : undefined}
+                  >
+                    <span className="timeline__dot" aria-hidden="true">
+                      {reached && <Check size={14} />}
+                    </span>
+                    <span>
+                      <span className="timeline__label">{step.label}</span>
+                      <span className="timeline__note">
+                        {step.note}
+                        {dates[step.id] ? ` · ${formatDate(dates[step.id])}` : ""}
+                      </span>
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+
+          <IssueActions issue={issue} />
+
+          <Button href="/report" block>
+            Report a similar issue
+          </Button>
+        </aside>
+      </div>
+
+      {issue.source === "db" && <IssueComments issue={issue} />}
+
+      <RelatedIssues current={issue} />
+    </div>
+  );
+}

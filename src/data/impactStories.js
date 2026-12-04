@@ -1,0 +1,28 @@
+export const IMPACT_STORIES = [
+  {
+    id: "water-rajshahi",
+    title: "Water supply restored on Station Road",
+    category: "water",
+    location: "Station Road, Rajshahi",
+    resolvedIn: "3 days",
+    resolvedOn: "2026-10-27",
+    supporters: 29,
+    issueId: "CIR-2001",
+    before: "/images/categories/water-4.jpg",
+    after: "/images/categories/water-3.jpg",
+    summary: "Residents queued for water every morning until the leaking main was replaced.",
+  },
+  {
+    id: "waste-dhaka",
+    title: "Garbage dump cleared and bins installed",
+    category: "waste",
+    location: "Mohammadpur, Dhaka",
+    resolvedIn: "5 days",
+    resolvedOn: "2026-10-19",
+    supporters: 64,
+    issueId: null,
+    before: "/images/categories/waste-4.jpg",
+    after: "/images/categories/waste-3.jpg",
+    summary: "The roadside pile was removed and covered bins now line the pavement.",
+  },
+];

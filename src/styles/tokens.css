@@ -1,0 +1,90 @@
+:root {
+  --color-bg: #f1f3fd;
+  --color-surface: #ffffff;
+  --color-surface-2: #f6f7fe;
+  --color-ink: #12213f;
+  --color-muted: #55627f;
+  --color-faint: #76829f;
+  --color-border: #e0e5f6;
+  --color-border-strong: #c3cbe6;
+
+  --color-primary: #035037;
+  --color-primary-hover: #02402c;
+  --color-primary-soft: #dcf3e5;
+  --color-primary-ink: #ffffff;
+  --color-link: #2358d6;
+  --color-deep: #035037;
+  --color-accent: #f2b632;
+
+  --status-pending: #e5392f;
+  --status-pending-soft: #fde9e7;
+  --status-pending-ink: #b42318;
+  --status-verified: #3a6ee0;
+  --status-verified-soft: #e2ebfd;
+  --status-verified-ink: #1f4fb8;
+  --status-in_progress: #f08a0c;
+  --status-in_progress-soft: #fee9d0;
+  --status-in_progress-ink: #a85a00;
+  --status-resolved: #1e9e57;
+  --status-resolved-soft: #d9f3e1;
+  --status-resolved-ink: #12743d;
+  --status-rejected: #6b7280;
+  --status-rejected-soft: #eceef2;
+  --status-rejected-ink: #4b5563;
+
+  --tint-blue: #cddffd;
+  --tint-green: #e2f7e4;
+  --tint-purple: #e9e4fe;
+  --tint-peach: #feebd7;
+  --glyph-green: #07713d;
+  --glyph-blue: #1f57e6;
+  --glyph-orange: #f5820d;
+  --glyph-purple: #7a4be0;
+
+  --color-danger: #b3261e;
+  --color-danger-soft: #fdecea;
+  --color-warning-soft: #fff7e2;
+  --color-warning-border: #ecd899;
+  --color-warning-ink: #6b4408;
+  --color-info-soft: #eef3fd;
+  --color-info-border: #c5d4f4;
+  --color-info-ink: #1d3f8a;
+  --color-success-soft: #d9f3e1;
+  --color-success-border: #b0dfc2;
+  --color-success-ink: #12743d;
+
+  --font-body: "Poppins", "Noto Sans Bengali Variable", "Noto Sans Bengali", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Poppins", "Noto Sans Bengali Variable", "Noto Sans Bengali", system-ui, sans-serif;
+  --font-bangla: "Noto Sans Bengali Variable", "Noto Sans Bengali", "Poppins", system-ui, sans-serif;
+
+  --text-xs: 0.78rem;
+  --text-sm: 0.875rem;
+  --text-md: 0.9375rem;
+  --text-lg: 1.0625rem;
+  --text-xl: clamp(1.1rem, 1.02rem + 0.4vw, 1.3rem);
+  --text-2xl: clamp(1.4rem, 1.2rem + 0.9vw, 1.9rem);
+  --text-3xl: clamp(1.7rem, 1.4rem + 1.4vw, 2.4rem);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 6px 22px -12px rgba(52, 72, 150, 0.22);
+  --shadow-md: 0 14px 34px -14px rgba(52, 72, 150, 0.3);
+  --shadow-lg: 0 24px 60px -26px rgba(40, 56, 130, 0.4);
+
+  --header-height: 78px;
+  --container: 1328px;
+  --focus-ring: 0 0 0 3px rgba(35, 88, 214, 0.3);
+}

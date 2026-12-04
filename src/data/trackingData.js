@@ -1,0 +1,38 @@
+export const TRACKING_SAMPLES = [
+  {
+    id: "CBD-1042",
+    title: "Broken streetlights along Road 7, Dhanmondi",
+    location: "Road 7, Dhanmondi, Dhaka",
+    category: "streetlight",
+    status: "in_progress",
+    steps: { pending: "2026-11-02", verified: "2026-11-04", in_progress: "2026-11-11" },
+    note: "A DNCC repair crew has been assigned. Replacement lamps are expected within 3 days.",
+  },
+  {
+    id: "CBD-1057",
+    title: "Open manhole near Agrabad bus stop",
+    location: "Agrabad, Chattogram",
+    category: "infrastructure",
+    status: "pending",
+    steps: { pending: "2026-11-18" },
+    note: "Waiting for review by a CivicBD moderator.",
+  },
+  {
+    id: "CBD-1031",
+    title: "Garbage pile beside Sylhet Zindabazar market",
+    location: "Zindabazar, Sylhet",
+    category: "waste",
+    status: "verified",
+    steps: { pending: "2026-11-09", verified: "2026-11-12" },
+    note: "Confirmed by 38 residents. Forwarded to the city corporation.",
+  },
+  {
+    id: "CBD-1018",
+    title: "Leaking water main on Station Road",
+    location: "Station Road, Rajshahi",
+    category: "water",
+    status: "resolved",
+    steps: { pending: "2026-10-21", verified: "2026-10-22", in_progress: "2026-10-24", resolved: "2026-10-27" },
+    note: "Pipe replaced and supply restored. Thank you for reporting!",
+  },
+];
