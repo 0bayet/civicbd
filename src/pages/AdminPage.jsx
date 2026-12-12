@@ -12,7 +12,9 @@ import AdminQueue from "@/components/admin/AdminQueue";
 import AdminInsights from "@/components/admin/AdminInsights";
 import AdminUsers from "@/components/admin/AdminUsers";
 import AdminAudit from "@/components/admin/AdminAudit";
+import AdminDuplicates from "@/components/admin/AdminDuplicates";
 import AdminComments from "@/components/admin/AdminComments";
+import AdminCommunity from "@/components/admin/AdminCommunity";
 import usePageTitle from "@/hooks/usePageTitle";
 
 export default function AdminPage() {
@@ -21,7 +23,7 @@ export default function AdminPage() {
   const [params] = useSearchParams();
   const location = useLocation();
   const requested = params.get("tab");
-  const tab = ["insights", "users", "comments", "audit"].includes(requested) ? requested : "queue";
+  const tab = ["insights", "users", "comments", "community", "audit", "duplicates"].includes(requested) ? requested : "queue";
   const deleted = location.state?.deleted ?? null;
   const filesLeft = Boolean(location.state?.filesLeft);
   const [counts, setCounts] = useState(null);
@@ -86,11 +88,17 @@ export default function AdminPage() {
               <Link to="/admin" className="tabs__link" aria-current={tab === "queue" ? "page" : undefined}>
                 Review queue
               </Link>
+              <Link to="/admin?tab=duplicates" className="tabs__link" aria-current={tab === "duplicates" ? "page" : undefined}>
+                Duplicates
+              </Link>
               <Link to="/admin?tab=users" className="tabs__link" aria-current={tab === "users" ? "page" : undefined}>
                 Users
               </Link>
               <Link to="/admin?tab=comments" className="tabs__link" aria-current={tab === "comments" ? "page" : undefined}>
                 Comments
+              </Link>
+              <Link to="/admin?tab=community" className="tabs__link" aria-current={tab === "community" ? "page" : undefined}>
+                Community
               </Link>
               <Link to="/admin?tab=audit" className="tabs__link" aria-current={tab === "audit" ? "page" : undefined}>
                 Activity log
@@ -100,7 +108,7 @@ export default function AdminPage() {
               </Link>
             </nav>
 
-            {tab === "insights" ? <AdminInsights /> : tab === "users" ? <AdminUsers /> : tab === "comments" ? <AdminComments /> : tab === "audit" ? <AdminAudit /> : <AdminQueue onChanged={loadCounts} />}
+            {tab === "insights" ? <AdminInsights /> : tab === "users" ? <AdminUsers /> : tab === "comments" ? <AdminComments /> : tab === "community" ? <AdminCommunity /> : tab === "audit" ? <AdminAudit /> : tab === "duplicates" ? <AdminDuplicates /> : <AdminQueue onChanged={loadCounts} />}
           </>
         )}
       </div>

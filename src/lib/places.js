@@ -1,4 +1,4 @@
-import { DISTRICTS } from "@/data/divisionMap";
+import { DISTRICTS } from "../data/divisionMap.js";
 
 const clean = (text) =>
   String(text ?? "")
@@ -8,7 +8,7 @@ const clean = (text) =>
     .replace(/\s+/g, " ")
     .trim();
 
-const ALIASES = {
+export const ALIASES = {
   chittagong: "chattogram", chittagonj: "chattogram", ctg: "chattogram",
   comilla: "cumilla", jessore: "jashore", barisal: "barishal", bogra: "bogura",
   "coxs bazar": "coxs-bazar", "cox bazar": "coxs-bazar", coxsbazar: "coxs-bazar",
@@ -28,11 +28,17 @@ const ALIASES = {
 };
 
 const BY_ID = Object.fromEntries(DISTRICTS.map((district) => [district.id, district]));
+const ID_BY_NAME = Object.fromEntries(DISTRICTS.map((district) => [clean(district.name), district.id]));
+
+export function aliasTarget(value) {
+  return BY_ID[value] ? value : ID_BY_NAME[clean(value)] ?? null;
+}
+
 const LOOKUP = [
   ...DISTRICTS.map((district) => [clean(district.name), district.id]),
-  ...Object.entries(ALIASES).map(([alias, id]) => [clean(alias), id]),
+  ...Object.entries(ALIASES).map(([alias, target]) => [clean(alias), aliasTarget(target)]),
 ]
-  .filter(([, id]) => BY_ID[id])
+  .filter(([, id]) => id && BY_ID[id])
   .sort((a, b) => b[0].length - a[0].length);
 
 const DIVISION_NAMES = ["barishal", "chattogram", "dhaka", "khulna", "mymensingh", "rajshahi", "rangpur", "sylhet"];

@@ -39,3 +39,12 @@
 3. `src/pages/AdminPage.jsx` with `components/admin/AdminQueue.jsx` and `AdminInsights.jsx`.
 4. `src/pages/AdminReportPage.jsx` with `components/admin/StatusPanel.jsx` and `AdminNotes.jsx`.
 - **Why can't the browser just update `reports.status`?** Users have no UPDATE right at all. Only the `admin_set_report_status` function can change a status, and it checks the caller is an admin.
+
+## Phase 7 map of the code
+* `lib/geo.js` (+ generated `data/bdGeo.js`): `locate(lat, lng)`; lazy-loaded.
+* `lib/resolution.js`, `resolutionHelpers.js`, `components/issues/ResolutionVerification.jsx`: Before/After, confirm, reopen, rating.
+* `lib/alerts.js`, `alertHelpers.js`, `components/dashboard/NearbyAlertSettings.jsx`: nearby alerts.
+* `components/forms/LocationPicker.jsx`: shared map picker (report form, alert settings).
+* `lib/duplicates.js`, `duplicateApi.js`, `components/forms/SimilarReports.jsx`, `components/issues/DuplicatePanel.jsx`, `components/admin/AdminDuplicates.jsx`.
+* `components/home/LiveMap.jsx`: clustering, filters (props), Locate me.
+* `styles/phase7.css`: styles for all of the above.

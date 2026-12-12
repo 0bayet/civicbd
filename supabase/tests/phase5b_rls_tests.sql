@@ -35,7 +35,7 @@ insert into public.p5b_ids select k, id from (values
   ('rb', (select id from public.reports where title = 'Bob report one title'))
 ) v(k, id);
 
-update public.reports set status = 'resolved', after_image_path = '00000000-0000-0000-0000-0000000000e5/22222222-2222-2222-2222-222222222222.jpg' where id = public.t_id('r4');
+update public.reports set status = 'resolved', resolution_note = 'Fixed by the city team', after_image_path = '00000000-0000-0000-0000-0000000000e5/22222222-2222-2222-2222-222222222222.jpg' where id = public.t_id('r4');
 
 set local role authenticated;
 select public.t_as('00000000-0000-0000-0000-0000000000a1');
@@ -212,8 +212,11 @@ begin
   perform public.t('P2 removing the before photo returns its path', t like '%11111111-1111%', coalesce(t, 'null'));
   select count(*) into cnt from public.reports where id = public.t_id('r1') and image_path is null;
   perform public.t('P3 the photo is gone from the report', cnt = 1, 'rows=' || cnt);
+  e := public.t_err('select public.admin_remove_photo(public.t_id(''r4''), ''after'')');
+  perform public.t('P4a the after photo of a resolved report cannot be removed', e like '%out of Resolved%', coalesce(e, 'allowed'));
+  perform public.admin_set_report_status(public.t_id('r4'), 'in_progress', 'Needs more work on site');
   t := public.admin_remove_photo(public.t_id('r4'), 'after');
-  perform public.t('P4 removing the after photo works', t like '%22222222-2222%', coalesce(t, 'null'));
+  perform public.t('P4 removing the after photo works once the report is not resolved', t like '%22222222-2222%', coalesce(t, 'null'));
   e := public.t_err('select public.admin_remove_photo(public.t_id(''r1''), ''sideways'')');
   perform public.t('P5 an unknown photo kind is refused', e is not null, coalesce(e, 'allowed'));
 

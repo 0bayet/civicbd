@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-dom";
 import Layout from "@/components/layout/Layout";
 import HomePage from "@/pages/HomePage";
 import IssuesPage from "@/pages/IssuesPage";
@@ -21,7 +21,13 @@ import MyReportDetailPage from "@/pages/MyReportDetailPage";
 import RequireAuth from "@/components/auth/RequireAuth";
 import RequireAdmin from "@/components/auth/RequireAdmin";
 import GuestOnly from "@/components/auth/GuestOnly";
+import CommunityPage from "@/pages/CommunityPage";
 import NotFoundPage from "@/pages/NotFoundPage";
+
+function CommunityDivisionRedirect() {
+  const { division } = useParams();
+  return <Navigate to={`/community?division=${encodeURIComponent(division)}`} replace />;
+}
 
 export default function App() {
   return (
@@ -32,6 +38,8 @@ export default function App() {
           <Route path="/issues" element={<IssuesPage />} />
           <Route path="/issues/:id" element={<IssueDetailPage />} />
           <Route path="/map" element={<MapPage />} />
+          <Route path="/community" element={<CommunityPage />} />
+          <Route path="/community/:division" element={<CommunityDivisionRedirect />} />
           <Route element={<GuestOnly />}>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />

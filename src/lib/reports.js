@@ -5,9 +5,9 @@ import { invalidatePublicIssues } from "./publicIssues";
 const BUCKET = "report-images";
 const LIST_COLUMNS = "id, ref_no, title, category, status, location_text, created_at";
 const FULL_COLUMNS =
-  "id, ref_no, title, description, category, location_text, latitude, longitude, notes, image_path, after_image_path, status, created_at, updated_at";
+  "id, ref_no, title, description, category, location_text, latitude, longitude, notes, image_path, after_image_path, status, created_at, updated_at, district, division, resolution_note, resolved_at, verification, reopen_count, duplicate_of";
 
-export async function createReport(values, file, userId) {
+export async function createReport(values, file, userId, district = null) {
   let imagePath = null;
 
   if (file) {
@@ -24,7 +24,7 @@ export async function createReport(values, file, userId) {
 
   const { data, error } = await supabase
     .from("reports")
-    .insert(buildReportRow(values, imagePath))
+    .insert(buildReportRow(values, imagePath, district))
     .select(FULL_COLUMNS)
     .single();
 

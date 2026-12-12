@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Save } from "lucide-react";
 import { REPORT_STATUSES, getStatus } from "@/data/statuses";
-import { validateStatusChange, friendlyAdminError, nextStatusOptions, NOTE_LIMIT } from "@/lib/adminHelpers";
+import { validateStatusChange, friendlyAdminError, nextStatusOptions, NOTE_LIMIT, RESOLVE_NOTE_MIN } from "@/lib/adminHelpers";
 import { validateImage } from "@/lib/validators";
 import { changeReportStatus } from "@/lib/adminReports";
 import { useAuth } from "@/context/AuthContext";
@@ -91,10 +91,14 @@ export default function StatusPanel({ report, onChanged }) {
 
       <FormField
         id="status-note"
-        label={status === "rejected" ? "Reason for rejecting" : "Message to the reporter"}
-        required={status === "rejected"}
-        optional={status !== "rejected"}
-        hint="Shown in the report's status history to the person who reported it. Do not write private details here."
+        label={status === "rejected" ? "Reason for rejecting" : status === "resolved" ? "Resolution description" : "Message to the reporter"}
+        required={status === "rejected" || status === "resolved"}
+        optional={status !== "rejected" && status !== "resolved"}
+        hint={
+          status === "resolved"
+            ? `Say what was done (at least ${RESOLVE_NOTE_MIN} characters). Shown publicly next to the before and after photos, so do not write private details here.`
+            : "Shown in the report's status history to the person who reported it. Do not write private details here."
+        }
         count={note.length}
         max={NOTE_LIMIT}
       >
@@ -113,10 +117,10 @@ export default function StatusPanel({ report, onChanged }) {
       {status === "resolved" && (
         <FormField
           id="resolution-photo"
-          label="Resolution photo"
-          optional
+          label="After photo"
+          required
           error={photoError}
-          hint="An “after” photo shown on the public report and in Before & After. JPG, PNG or WebP, up to 5 MB."
+          hint="Required. Shown on the public report so citizens can compare it with the before photo and confirm the fix. JPG, PNG or WebP, up to 5 MB."
         >
           {(props) => (
             <ImageUpload

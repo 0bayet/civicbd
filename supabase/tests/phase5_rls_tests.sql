@@ -101,13 +101,13 @@ begin
   end;
 
   begin
-    perform public.admin_set_report_status('11111111-1111-1111-1111-111111111111','resolved',null,'00000000-0000-0000-0000-0000000000e2/00000000-0000-0000-0000-000000000001.jpg');
+    perform public.admin_set_report_status('11111111-1111-1111-1111-111111111111','resolved','Pothole filled and road resurfaced','00000000-0000-0000-0000-0000000000e2/00000000-0000-0000-0000-000000000001.jpg');
     insert into public.p5_test_results values ('B6 resolution photo must be in the admin''s own folder', false, 'allowed');
   exception when others then
     insert into public.p5_test_results values ('B6 resolution photo must be in the admin''s own folder', true, sqlerrm);
   end;
 
-  perform public.admin_set_report_status('11111111-1111-1111-1111-111111111111','resolved','Fixed',
+  perform public.admin_set_report_status('11111111-1111-1111-1111-111111111111','resolved','Pothole filled and road resurfaced',
     '00000000-0000-0000-0000-0000000000d1/00000000-0000-0000-0000-000000000002.jpg');
   select count(*) into n from public.reports
     where id = '11111111-1111-1111-1111-111111111111' and status = 'resolved' and after_image_path is not null;

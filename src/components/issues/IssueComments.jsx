@@ -191,7 +191,7 @@ export default function IssueComments({ issue }) {
                   {formatDate(item.created_at.slice(0, 10))}
                 </time>
               </div>
-              <p className="comment__body">{item.body}</p>
+              <p className="comment__body" translate="no">{item.body}</p>
               {permission !== "login" && (
                 <div className="comment__actions">
                   {item.is_mine ? (

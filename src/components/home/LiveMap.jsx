@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import L from "leaflet";
+import L from "@/lib/leafletGlobal";
 import "leaflet/dist/leaflet.css";
+import "leaflet.markercluster";
+import "leaflet.markercluster/dist/MarkerCluster.css";
+import "leaflet.markercluster/dist/MarkerCluster.Default.css";
+import { LocateFixed } from "lucide-react";
 import usePublicIssues from "@/hooks/usePublicIssues";
 import { districtOf } from "@/lib/places";
 import { STATUSES, getStatus } from "@/data/statuses";
@@ -28,19 +32,30 @@ function pinIcon(status) {
 }
 
 const BANGLADESH_CENTER = [23.685, 90.356];
+const BANGLADESH_VIEW = L.latLngBounds([[20.6, 88.0], [26.65, 92.7]]);
 
 const hasPosition = (issue) => Number.isFinite(issue.lat) && Number.isFinite(issue.lng);
 
-export default function LiveMap({ fit = "dhaka", className = "" }) {
+export const isMappable = (issue) => hasPosition(issue) && !issue.duplicateOf;
+
+export function filterMapIssues(issues, { category = "all", status = "all" } = {}) {
+  return issues.filter(
+    (issue) => isMappable(issue) && (category === "all" || issue.category === category) && (status === "all" || issue.status === status)
+  );
+}
+
+export default function LiveMap({ fit = "dhaka", className = "", category = "all", status = "all", locate = false }) {
   const containerRef = useRef(null);
   const layerRef = useRef(null);
   const mapRef = useRef(null);
   const [mapReady, setMapReady] = useState(false);
+  const youRef = useRef(null);
+  const [where, setWhere] = useState({ busy: false, message: "" });
   const navigate = useNavigate();
   const { issues, loading } = usePublicIssues();
 
-  const withPosition = issues.filter(hasPosition);
-  const missing = issues.length - withPosition.length;
+  const withPosition = filterMapIssues(issues, { category, status });
+  const missing = issues.filter((issue) => !hasPosition(issue) && !issue.duplicateOf).length;
 
   useEffect(() => {
     const container = containerRef.current;
@@ -50,8 +65,8 @@ export default function LiveMap({ fit = "dhaka", className = "" }) {
       zoomSnap: 0.25,
     });
     L.tileLayer(TILES, { attribution: ATTRIBUTION, subdomains: "abc", maxZoom: 19 }).addTo(map);
-    map.setView(BANGLADESH_CENTER, 7);
-    layerRef.current = L.layerGroup().addTo(map);
+    map.fitBounds(BANGLADESH_VIEW);
+    layerRef.current = L.markerClusterGroup({ showCoverageOnHover: false, maxClusterRadius: 48, spiderfyOnMaxZoom: true, chunkedLoading: true }).addTo(map);
     mapRef.current = map;
     setMapReady(true);
 
@@ -101,7 +116,7 @@ export default function LiveMap({ fit = "dhaka", className = "" }) {
     });
 
     if (points.length === 0) {
-      map.setView(BANGLADESH_CENTER, 7);
+      map.fitBounds(BANGLADESH_VIEW);
       return;
     }
 
@@ -113,7 +128,7 @@ export default function LiveMap({ fit = "dhaka", className = "" }) {
         interactive: false,
         keyboard: false,
         zIndexOffset: -1000,
-      }).addTo(layer);
+      }).addTo(map);
     }
 
     const container = containerRef.current;
@@ -121,12 +136,55 @@ export default function LiveMap({ fit = "dhaka", className = "" }) {
     const pad = fit === "all" ? 48 : 30;
     map.invalidateSize();
     map.fitBounds(L.latLngBounds(points), { paddingTopLeft: [pad, pad], paddingBottomRight: [pad, pad + roomForLegend], maxZoom: 13 });
-  }, [mapReady, issues, fit, navigate]);
+  }, [mapReady, issues, fit, category, status, navigate]);
+
+  function locateMe() {
+    const map = mapRef.current;
+    if (!map || where.busy) return;
+    if (!navigator.geolocation) {
+      setWhere({ busy: false, message: "Your browser cannot share its location." });
+      return;
+    }
+    setWhere({ busy: true, message: "" });
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude, longitude } = position.coords;
+        const { locate: check } = await import("@/lib/geo");
+        if (check(latitude, longitude).status === "outside") {
+          setWhere({ busy: false, message: "You appear to be outside Bangladesh, so the map stays as it is." });
+          return;
+        }
+        youRef.current?.remove();
+        youRef.current = L.circleMarker([latitude, longitude], { radius: 8, color: "#fff", weight: 3, fillColor: "#2358d6", fillOpacity: 1 })
+          .bindTooltip("You are here")
+          .addTo(map);
+        map.setView([latitude, longitude], 14);
+        setWhere({ busy: false, message: "" });
+      },
+      (failure) =>
+        setWhere({
+          busy: false,
+          message: failure.code === 1 ? "Location access was blocked in your browser." : "We could not find your location.",
+        }),
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 }
+    );
+  }
 
   return (
     <div className={`live-map ${className}`}>
       <div ref={containerRef} className="live-map__canvas" role="region" aria-label="Map of reported issues" />
-      {!loading && missing > 0 && (
+      {locate && (
+        <div className="live-map__locate">
+          <button type="button" className="btn btn--secondary btn--sm" onClick={locateMe} disabled={where.busy} aria-busy={where.busy}>
+            <LocateFixed size={16} aria-hidden="true" /> <span>{where.busy ? "Finding you…" : "Locate me"}</span>
+          </button>
+          {where.message && <p role="status">{where.message}</p>}
+        </div>
+      )}
+      {!loading && withPosition.length === 0 && issues.length > 0 && (
+        <p className="live-map__note" role="status">No reports match these filters</p>
+      )}
+      {!loading && missing > 0 && withPosition.length > 0 && (
         <p className="live-map__note">
           {missing} {missing === 1 ? "report has" : "reports have"} no exact location, so no pin
         </p>

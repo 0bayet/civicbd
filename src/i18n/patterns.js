@@ -1,0 +1,38 @@
+import { toBnDigits as bn } from "./engine.js";
+
+export function makePatterns(tr) {
+  return [
+  [/^(\d+) reports?$/, (n) => `${bn(n)}টি রিপোর্ট`],
+  [/^(\d+) days?$/, (n) => `${bn(n)} দিন`],
+  [/^(\d+) min ago$/, (n) => `${bn(n)} মিনিট আগে`],
+  [/^(\d+) h ago$/, (n) => `${bn(n)} ঘণ্টা আগে`],
+  [/^(\d+) d ago$/, (n) => `${bn(n)} দিন আগে`],
+  [/^· (\d+) min ago$/, (n) => `· ${bn(n)} মিনিট আগে`],
+  [/^· (\d+) h ago$/, (n) => `· ${bn(n)} ঘণ্টা আগে`],
+  [/^· (\d+) d ago$/, (n) => `· ${bn(n)} দিন আগে`],
+  [/^· just now$/, () => "· এইমাত্র"],
+  [/^(\d+) replies$/, (n) => `${bn(n)}টি উত্তর`],
+  [/^(\d+) reply$/, (n) => `${bn(n)}টি উত্তর`],
+  [/^Rank (\d+)$/, (n) => `র‍্যাংক ${bn(n)}`],
+  [/^(\d+) fields need attention\.$/, (n) => `${bn(n)}টি ঘর ঠিক করা দরকার।`],
+  [/^(\d+) supporters?$/, (n) => `${bn(n)} জন সমর্থক`],
+  [/^(\d+) comments?$/, (n) => `${bn(n)}টি মন্তব্য`],
+  [/^(\d+) upvotes?$/, (n) => `${bn(n)}টি আপভোট`],
+  [/^Reopened (\d+) times$/, (n) => `${bn(n)} বার পুনরায় খোলা হয়েছে`],
+  [/^Notifications, (\d+) unread$/, (n) => `নোটিফিকেশন, ${bn(n)}টি না-পড়া`],
+  [/^Upvote, (\d+) (?:upvote|upvotes)$/, (n) => `আপভোট, ${bn(n)}টি আপভোট`],
+  [/^Like, (\d+) (?:like|likes)$/, (n) => `লাইক, ${bn(n)}টি লাইক`],
+  [/^Dislike, (\d+) (?:dislike|dislikes)$/, (n) => `ডিসলাইক, ${bn(n)}টি ডিসলাইক`],
+  [/^Showing reports by (.+)$/, (name) => `${tr(name)}-এর রিপোর্ট দেখানো হচ্ছে`],
+  [/^(\d+) matching reports$/, (n) => `${bn(n)}টি মিলে যাওয়া রিপোর্ট`],
+  [/^(\d+)% match$/, (n) => `${bn(n)}% মিল`],
+  [/^Select CBD-(\d+)$/, (n) => `CBD-${n} বেছে নিন`],
+  [/^Review CBD-(\d+)$/, (n) => `CBD-${n} পর্যালোচনা`],
+  [/^Remove: (.+)$/, (title) => `মুছুন: ${title}`],
+  [/^Remove the (.+) filter$/, (name) => `${tr(name)} ফিল্টার সরান`],
+  [/^Resolved in (\d+) days?$/, (n) => `${bn(n)} দিনে সমাধান হয়েছে`],
+  [/^Last (\d+) days$/, (n) => `শেষ ${bn(n)} দিন`],
+  [/^(.+) division$/, (name) => `${tr(name)} বিভাগ`],
+  [/^(.+) district$/, (name) => `${tr(name)} জেলা`],
+  ];
+}

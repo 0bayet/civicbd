@@ -13,6 +13,7 @@ import CategoryBadge from "@/components/ui/CategoryBadge";
 import StatusPanel from "@/components/admin/StatusPanel";
 import AdminNotes from "@/components/admin/AdminNotes";
 import ReportManagePanel from "@/components/admin/ReportManagePanel";
+import DuplicatePanel from "@/components/issues/DuplicatePanel";
 import usePageTitle from "@/hooks/usePageTitle";
 import NotFoundPage from "@/pages/NotFoundPage";
 
@@ -86,6 +87,8 @@ export default function AdminReportPage() {
             <StatusBadge status={report.status} />
             <CategoryBadge category={report.category} />
             <span className="detail__ref">{formatRef(report.ref_no)}</span>
+            {report.reopen_count > 0 && <span className="pill pill--warn">Reopened {report.reopen_count}×</span>}
+            {report.verification === "awaiting" && report.status === "resolved" && <span className="pill">Awaiting reporter</span>}
           </div>
           <h1 className="detail__title">{report.title}</h1>
 
@@ -186,6 +189,7 @@ export default function AdminReportPage() {
 
         <aside className="detail__side">
           <StatusPanel key={`${report.id}-${report.status}`} report={report} onChanged={refresh} />
+          <DuplicatePanel key={`dup-${report.id}`} reportId={report.id} mode="admin" onChanged={refresh} />
           <AdminNotes reportId={report.id} notes={notes} onAdded={refresh} />
           <ReportManagePanel key={report.id} report={report} onChanged={refresh} />
         </aside>

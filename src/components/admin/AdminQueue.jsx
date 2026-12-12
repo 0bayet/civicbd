@@ -243,12 +243,13 @@ export default function AdminQueue({ refreshKey = 0, onChanged }) {
               Set status to
             </label>
             <select id="bulk-status" className="select" value={bulkStatus} onChange={(event) => setBulkStatus(event.target.value)}>
-              {REPORT_STATUSES.map((item) => (
+              {REPORT_STATUSES.filter((item) => item.id !== "resolved").map((item) => (
                 <option key={item.id} value={item.id}>
                   {item.label}
                 </option>
               ))}
             </select>
+            <span className="field__hint">To resolve a report, open it and add an after photo.</span>
           </div>
           <div className="admin-filters__field admin-filters__field--grow">
             <label className="field__label" htmlFor="bulk-note">

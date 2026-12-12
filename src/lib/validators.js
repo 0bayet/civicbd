@@ -39,7 +39,7 @@ function validateCoordinate(raw, [min, max], name) {
   return "";
 }
 
-export function validateReport(values, file) {
+export function validateReport(values, file, { location: placeCheck = null } = {}) {
   const errors = {};
   const title = values.title.trim();
   const description = values.description.trim();
@@ -68,6 +68,12 @@ export function validateReport(values, file) {
     else errors.longitude = validateCoordinate(lng, BOUNDS.lng, "Longitude");
     if (!errors.latitude) delete errors.latitude;
     if (!errors.longitude) delete errors.longitude;
+  }
+
+  if (placeCheck && placeCheck.status === "outside" && !errors.latitude && !errors.longitude) {
+    errors.latitude = placeCheck.reason === "bounds"
+      ? "These coordinates are far outside Bangladesh."
+      : "This point is outside Bangladesh.";
   }
 
   if (values.notes.trim().length > LIMITS.notes) errors.notes = `Keep the notes under ${LIMITS.notes} characters.`;

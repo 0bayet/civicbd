@@ -12,9 +12,12 @@ test("status change rules mirror the database", () => {
   assert.equal(validateStatusChange({ from: "pending", to: "rejected", note: "" }).ok, false);
   assert.equal(validateStatusChange({ from: "pending", to: "rejected", note: "abc" }).ok, false);
   assert.equal(validateStatusChange({ from: "pending", to: "rejected", note: "Duplicate of CBD-00012" }).ok, true);
-  assert.equal(validateStatusChange({ from: "verified", to: "resolved", hasPhoto: true }).ok, true);
+  assert.equal(validateStatusChange({ from: "verified", to: "resolved", hasPhoto: true }).ok, false);
+  assert.equal(validateStatusChange({ from: "verified", to: "resolved", note: "Pothole filled in" }).ok, false);
+  assert.equal(validateStatusChange({ from: "verified", to: "resolved", hasPhoto: true, note: "Too short" }).ok, false);
+  assert.equal(validateStatusChange({ from: "verified", to: "resolved", hasPhoto: true, note: "Pothole filled in" }).ok, true);
   assert.equal(validateStatusChange({ from: "verified", to: "in_progress", hasPhoto: true }).ok, false);
-  assert.equal(validateStatusChange({ from: "resolved", to: "resolved", hasPhoto: true }).ok, true);
+  assert.equal(validateStatusChange({ from: "resolved", to: "resolved", hasPhoto: true, note: "Replaced the photo" }).ok, true);
   assert.equal(validateStatusChange({ from: "pending", to: "verified", note: "x".repeat(501) }).ok, false);
 });
 
