@@ -1,16 +1,20 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { communityPath, divisionIdFromName } from "@/lib/communityHelpers";
 import { ArrowLeft, MapPin, Calendar, ThumbsUp, Check } from "lucide-react";
 import { loadPublicIssue } from "@/lib/publicIssues";
 import { lookupReport } from "@/lib/trackReport";
 import usePublicIssues from "@/hooks/usePublicIssues";
 import { getCategory } from "@/data/categories";
 import { formatDate } from "@/lib/format";
+import Alert from "@/components/ui/Alert";
 import Button from "@/components/ui/Button";
+import { reopenedLabel } from "@/lib/resolutionHelpers";
 import StatusBadge from "@/components/ui/StatusBadge";
 import CategoryBadge from "@/components/ui/CategoryBadge";
 import IssuePhoto from "@/components/issues/IssuePhoto";
 import IssueActions from "@/components/issues/IssueActions";
+import ResolutionVerification from "@/components/issues/ResolutionVerification";
 import IssueComments from "@/components/issues/IssueComments";
 import RelatedIssues from "@/components/issues/RelatedIssues";
 import usePageTitle from "@/hooks/usePageTitle";
@@ -27,6 +31,7 @@ export default function IssueDetailPage() {
   const { id } = useParams();
   const { issues, loading } = usePublicIssues();
   const cached = issues.find((item) => item.id === id);
+  const original = cached?.duplicateOf ? issues.find((item) => item.id === cached.duplicateOf) : null;
 
   const [single, setSingle] = useState({ id: null, issue: null });
   useEffect(() => {
@@ -83,7 +88,16 @@ export default function IssueDetailPage() {
             <StatusBadge status={issue.status} />
             <CategoryBadge category={issue.category} />
             <span className="detail__ref">{issue.ref ?? issue.id}</span>
+            {issue.reopenCount > 0 && <span className="pill pill--warn">{reopenedLabel(issue.reopenCount)}</span>}
           </div>
+          {issue.duplicateOf && (
+            <Alert variant="info" title="This report is a duplicate">
+              It was linked to an earlier report about the same problem.{" "}
+              <Link to={`/issues/${issue.duplicateOf}`} className="link-arrow">
+                {original ? `See ${original.ref ?? "the original"}` : "See the original report"}
+              </Link>
+            </Alert>
+          )}
           <h1 className="detail__title">{issue.title}</h1>
 
           <IssuePhoto issue={issue} tall />
@@ -147,7 +161,15 @@ export default function IssueDetailPage() {
             </ol>
           </section>
 
+          {issue.source === "db" && (
+            <ResolutionVerification reportId={issue.id} title={issue.title} status={issue.status} before={issue.photo} after={issue.afterPhoto} />
+          )}
+
           <IssueActions issue={issue} />
+
+          <Button href={communityPath({ division: divisionIdFromName(issue.division), category: issue.category })} variant="secondary" block>
+            Discuss in the community
+          </Button>
 
           <Button href="/report" block>
             Report a similar issue

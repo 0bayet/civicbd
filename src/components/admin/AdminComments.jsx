@@ -57,7 +57,7 @@ function CommentRow({ comment, onDone }) {
           {formatRef(comment.ref_no)}
         </Link>
       </div>
-      <p className="admin-comment__body">{comment.body}</p>
+      <p className="admin-comment__body" translate="no">{comment.body}</p>
       {comment.status === "hidden" && comment.hidden_reason && <p className="aside-text">Reason: {comment.hidden_reason}</p>}
 
       {pending ? (

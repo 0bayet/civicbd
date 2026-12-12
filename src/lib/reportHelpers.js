@@ -22,7 +22,7 @@ export function detectImageType(bytes) {
   return null;
 }
 
-export function buildReportRow(values, imagePath) {
+export function buildReportRow(values, imagePath, district = null) {
   const lat = values.latitude.trim();
   const lng = values.longitude.trim();
   return {
@@ -34,6 +34,7 @@ export function buildReportRow(values, imagePath) {
     longitude: lat && lng ? Number(lng) : null,
     notes: values.notes.trim() || null,
     image_path: imagePath || null,
+    ...(district ? { district } : {}),
   };
 }
 
@@ -41,6 +42,7 @@ export function friendlyReportError(error, stage = "save") {
   if (!error) return "";
   const message = String(error.message || "").toLowerCase();
   if (error.code === "invalid_image") return "That file is not a real JPG, PNG or WebP image. Choose another photo.";
+  if (message.includes("outside bangladesh")) return "That location is outside Bangladesh. Move the pin inside the country and try again.";
   if (message.includes("daily report limit")) {
     return "You have reached the limit of 20 reports in 24 hours. Please try again tomorrow.";
   }

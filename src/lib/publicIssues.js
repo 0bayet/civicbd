@@ -4,7 +4,7 @@ import { formatRef, isUuid } from "./reportHelpers";
 
 const BUCKET = "report-images";
 const COLUMNS =
-  "id, ref_no, title, description, category, status, location_text, latitude, longitude, image_path, after_image_path, created_at, updated_at, supporters";
+  "id, ref_no, title, description, category, status, location_text, latitude, longitude, image_path, after_image_path, created_at, updated_at, supporters, district, division, resolution_note, resolved_at, verification, reopen_count, duplicate_of, duplicate_count, avg_rating, rating_count";
 const MAX_ROWS = 1000;
 const MAX_PHOTOS = 120;
 const TTL_MS = 30_000;
@@ -27,6 +27,16 @@ export function normalizeRow(row, photos = {}) {
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     supporters: row.supporters ?? 0,
+    district: row.district ?? null,
+    division: row.division ?? null,
+    resolutionNote: row.resolution_note ?? "",
+    resolvedAt: row.resolved_at ?? null,
+    verification: row.verification ?? "none",
+    reopenCount: row.reopen_count ?? 0,
+    duplicateOf: row.duplicate_of ?? null,
+    duplicateCount: row.duplicate_count ?? 0,
+    avgRating: row.avg_rating === null || row.avg_rating === undefined ? null : Number(row.avg_rating),
+    ratingCount: row.rating_count ?? 0,
     photo: row.image_path ? photos[row.image_path] || "" : "",
     afterPhoto: row.after_image_path ? photos[row.after_image_path] || "" : "",
     source: "db",

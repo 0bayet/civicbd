@@ -131,3 +131,9 @@ A bell with an unread count, a Notifications page, and in-app alerts when a repo
 ## Phase 6, part 3: smart suggestions
 
 While someone writes a new report, similar existing reports are suggested (same category, similar title, same area, nearby coordinates) so they can support the existing one instead. No database change is needed. Notes and test steps: `docs/PHASE6C_SETUP.md`.
+
+## Phase 7: verification, ratings, alerts, location and duplicates
+Resolution needs an after photo; reporters confirm or reopen and rate the fix; nearby issue alerts (1/3/5 km); GPS and map location picker with district detection and border check; clustered and filterable public map; smarter duplicate detection with support, dispute and admin linking; satisfaction analytics in the admin dashboard. Setup and behaviour notes: `docs/PHASE7_SETUP.md`. Run `supabase/migrations/20261208000000_phase7_verification_alerts_geo.sql` after the Phase 6 migrations.
+
+## Phase 9: Community and language
+One shared community feed with division and issue tags, replies, upvote, like/dislike, reports, and admin pin/hide/delete, plus a Bangla / English switch. See `docs/PHASE9_SETUP.md` (run the 3 SQL files first).

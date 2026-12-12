@@ -5,7 +5,7 @@ import { invalidatePublicIssues } from "./publicIssues";
 const BUCKET = "report-images";
 const QUEUE_COLUMNS = "id, ref_no, user_id, title, category, status, location_text, created_at, updated_at";
 const FULL_COLUMNS =
-  "id, ref_no, user_id, title, description, category, location_text, latitude, longitude, notes, image_path, after_image_path, status, created_at, updated_at";
+  "id, ref_no, user_id, title, description, category, location_text, latitude, longitude, notes, image_path, after_image_path, status, created_at, updated_at, district, division, resolution_note, resolved_at, verification, reopen_count, duplicate_of";
 const MAX_ROWS = 500;
 
 async function namesFor(userIds) {

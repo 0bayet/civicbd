@@ -4,6 +4,7 @@ export const ADMIN_STATUSES = ["pending", "verified", "in_progress", "resolved",
 export const NOTE_LIMIT = 500;
 export const PRIVATE_NOTE_LIMIT = 1000;
 export const REJECT_REASON_MIN = 5;
+export const RESOLVE_NOTE_MIN = 10;
 
 export function validateStatusChange({ from, to, note = "", hasPhoto = false }) {
   const text = String(note).trim();
@@ -11,6 +12,10 @@ export function validateStatusChange({ from, to, note = "", hasPhoto = false }) 
   if (to === from && !hasPhoto) return { ok: false, error: "The report already has this status." };
   if (hasPhoto && to !== "resolved") return { ok: false, error: "A resolution photo can only be added when marking a report resolved." };
   if (text.length > NOTE_LIMIT) return { ok: false, error: `The note must be ${NOTE_LIMIT} characters or fewer.` };
+  if (to === "resolved") {
+    if (!hasPhoto) return { ok: false, error: "Add an after photo before marking this report resolved." };
+    if (text.length < RESOLVE_NOTE_MIN) return { ok: false, error: `Describe what was done (at least ${RESOLVE_NOTE_MIN} characters).` };
+  }
   if (to === "rejected" && text.length < REJECT_REASON_MIN) return { ok: false, error: "Give a short reason for rejecting this report." };
   return { ok: true, error: "" };
 }
@@ -41,6 +46,9 @@ export function friendlyAdminError(error, stage = "save") {
   if (error.code === "invalid_image") return "That file is not a real JPG, PNG or WebP image. Choose another photo.";
   if (error.code === "42501" || message.includes("administrator access")) return "Your account is not allowed to do this. Sign in as an administrator.";
   if (message.includes("reason is required")) return "Give a short reason for rejecting this report.";
+  if (message.includes("after photo is required")) return "Add an after photo before marking this report resolved.";
+  if (message.includes("resolution description is required")) return "Describe what was done (at least 10 characters).";
+  if (message.includes("already confirmed")) return "The reporter already confirmed this resolution, so its photo can no longer be replaced.";
   if (message.includes("already has this status")) return "The report already has this status. Refresh the page to see the latest.";
   if (message.includes("report not found") || error.code === "P0002") return "This report no longer exists.";
   if (error.name === "AuthRetryableFetchError" || message.includes("failed to fetch") || message.includes("network")) {
@@ -65,6 +73,7 @@ export function statusTotals(byStatus = {}) {
 export function describeActivity(entry) {
   const ref = formatRef(entry.ref_no);
   if (!entry.old_status) return `${ref} was reported`;
+  if (entry.old_status === "resolved" && entry.by_admin === false) return `${ref} was reopened by the reporter`;
   const verbs = { verified: "verified", in_progress: "marked in progress", resolved: "marked resolved", rejected: "rejected", pending: "moved back to pending" };
   return `${ref} was ${verbs[entry.new_status] ?? `changed to ${entry.new_status}`}`;
 }
@@ -116,6 +125,7 @@ export function canBulkChange(ids, status, note = "") {
   if (!ids || ids.length === 0) return { ok: false, error: "Select at least one report." };
   if (ids.length > BULK_LIMIT) return { ok: false, error: `Select at most ${BULK_LIMIT} reports at a time.` };
   if (!ADMIN_STATUSES.includes(status)) return { ok: false, error: "Choose a status." };
+  if (status === "resolved") return { ok: false, error: "Open each report to mark it resolved: it needs an after photo and a description." };
   if (status === "rejected" && String(note).trim().length < REJECT_REASON_MIN) {
     return { ok: false, error: "Give a short reason for rejecting these reports." };
   }
@@ -161,6 +171,13 @@ export const AUDIT_LABELS = {
   hide_comment: "Comment hidden",
   restore_comment: "Comment restored",
   delete_comment: "Comment deleted",
+  confirm_duplicate: "Duplicate linked",
+  dismiss_duplicate: "Duplicate dismissed",
+  pin_message: "Message pinned",
+  unpin_message: "Message unpinned",
+  hide_message: "Message hidden",
+  restore_message: "Message restored",
+  delete_message: "Message deleted",
 };
 
 export function auditLabel(action) {
@@ -181,6 +198,10 @@ export function friendlyManageError(error) {
   if (message.includes("nothing was changed")) return "Nothing was changed.";
   if (message.includes("no such photo")) return "This report has no such photo.";
   if (message.includes("at most 50")) return "Select at most 50 reports at a time.";
+  if (message.includes("open each report")) return "Open each report to mark it resolved: it needs an after photo and a description.";
+  if (message.includes("duplicate of itself")) return "A report cannot be a duplicate of itself, or of one of its own duplicates.";
+  if (message.includes("no report has that number")) return "No report has that number.";
+  if (message.includes("original report is rejected")) return "The original report is rejected, so it cannot be linked to.";
   if (error.name === "AuthRetryableFetchError" || message.includes("failed to fetch") || message.includes("network")) {
     return "We could not reach the server. Check your internet connection and try again.";
   }

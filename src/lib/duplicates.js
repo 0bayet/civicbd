@@ -21,6 +21,30 @@ export function overlap(a, b) {
   return shared / Math.min(a.length, b.length);
 }
 
+export function trigrams(text) {
+  const base = String(text ?? "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  if (base.length === 0) return new Set();
+  const padded = `  ${base}  `;
+  const grams = new Set();
+  for (let i = 0; i < padded.length - 2; i += 1) grams.add(padded.slice(i, i + 3));
+  return grams;
+}
+
+export function diceSimilarity(a, b) {
+  const first = trigrams(a);
+  const second = trigrams(b);
+  if (first.size === 0 || second.size === 0) return 0;
+  let shared = 0;
+  first.forEach((gram) => {
+    if (second.has(gram)) shared += 1;
+  });
+  return (2 * shared) / (first.size + second.size);
+}
+
+export function titleSimilarity(a, b) {
+  return Math.max(overlap(tokenize(a), tokenize(b)), diceSimilarity(a, b));
+}
+
 export function parseCoordinate(value) {
   if (value === null || value === undefined) return null;
   const text = String(value).trim();
@@ -57,6 +81,7 @@ export function isDraftReady(draft) {
 }
 
 function isCandidate(issue, now) {
+  if (issue.duplicateOf) return false;
   if (OPEN_STATUSES.includes(issue.status)) return true;
   if (issue.status !== "resolved") return false;
   const when = new Date(issue.updatedAt || issue.createdAt || issue.date).getTime();
@@ -65,7 +90,7 @@ function isCandidate(issue, now) {
 }
 
 export function scoreIssue(draft, issue) {
-  const titleSim = overlap(tokenize(draft.title), tokenize(issue.title));
+  const titleSim = titleSimilarity(draft.title, issue.title);
   const placeSim = overlap(tokenize(draft.location), tokenize(issue.location));
   const sameCategory = Boolean(draft.category) && draft.category === issue.category;
 
@@ -76,8 +101,8 @@ export function scoreIssue(draft, issue) {
   const near = distanceScore(meters);
 
   const signals = (titleSim > 0 ? 1 : 0) + (placeSim > 0 ? 1 : 0) + (near > 0 ? 1 : 0);
-  if (signals === 0) return { score: 0, reasons: [], meters };
-  if (!sameCategory && draft.category && titleSim < 0.6) return { score: 0, reasons: [], meters };
+  if (signals === 0) return { score: 0, reasons: [], meters, ...confidenceOf(0) };
+  if (!sameCategory && draft.category && titleSim < 0.6) return { score: 0, reasons: [], meters, ...confidenceOf(0) };
 
   const score = (sameCategory ? 0.2 : 0) + titleSim * 0.35 + placeSim * 0.2 + near;
   const reasons = [];
@@ -85,7 +110,14 @@ export function scoreIssue(draft, issue) {
   if (titleSim >= 0.34) reasons.push("Similar title");
   if (placeSim >= 0.34) reasons.push("Same area");
   if (meters !== null && near > 0) reasons.push(formatDistance(meters));
-  return { score, reasons, meters };
+  return { score, reasons, meters, ...confidenceOf(score) };
+}
+
+export const HIGH_CONFIDENCE = 0.75;
+
+export function confidenceOf(score) {
+  const clamped = Math.max(0, Math.min(1, score));
+  return { percent: Math.round(clamped * 100), confidence: clamped >= HIGH_CONFIDENCE ? "high" : "medium" };
 }
 
 export function findSimilarReports(draft, issues, { now = Date.now(), limit = MAX_SUGGESTIONS, ignoreIds = [] } = {}) {
@@ -101,4 +133,17 @@ export function findSimilarReports(draft, issues, { now = Date.now(), limit = MA
 
 export function suggestionKey(items) {
   return items.map((item) => item.issue.id).join("|");
+}
+
+export function buildMatchPayload(items, disputes = {}) {
+  return (items ?? []).slice(0, 5).map((item) => {
+    const disputed = Object.prototype.hasOwnProperty.call(disputes, item.issue.id);
+    return {
+      original_id: item.issue.id,
+      score: Math.round(Math.max(0, Math.min(1, item.score)) * 100) / 100,
+      reasons: item.reasons.slice(0, 5),
+      disputed,
+      reason: disputed ? String(disputes[item.issue.id] ?? "").trim().slice(0, 300) : "",
+    };
+  });
 }

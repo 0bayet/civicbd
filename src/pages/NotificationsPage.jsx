@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Bell, BellOff, CheckCheck, MessageSquare, RefreshCw, ShieldAlert, Trash2, X } from "lucide-react";
+import { Bell, BellOff, CheckCheck, MapPin, MessageSquare, RefreshCw, ShieldAlert, Trash2, X } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
 import Alert from "@/components/ui/Alert";
 import Button from "@/components/ui/Button";
@@ -21,9 +21,10 @@ import {
   notificationLink,
   timeAgo,
 } from "@/lib/notificationHelpers";
+import NearbyAlertSettings from "@/components/dashboard/NearbyAlertSettings";
 import usePageTitle from "@/hooks/usePageTitle";
 
-const ICONS = { status: RefreshCw, comment: MessageSquare, account: ShieldAlert };
+const ICONS = { status: RefreshCw, comment: MessageSquare, account: ShieldAlert, nearby: MapPin, resolution: CheckCheck };
 
 export default function NotificationsPage() {
   usePageTitle("Notifications");
@@ -140,6 +141,7 @@ export default function NotificationsPage() {
       </PageHeader>
 
       <div className="container page-body dashboard">
+        <NearbyAlertSettings />
         {state.error ? (
           <>
             <Alert variant="error" role="alert" title="We could not load your notifications">

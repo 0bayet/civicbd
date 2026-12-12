@@ -6,6 +6,7 @@ import Button from "../ui/Button";
 import { useAuth } from "@/context/AuthContext";
 import { useNotifications } from "@/context/NotificationsContext";
 import { badgeLabel, unreadLabel } from "@/lib/notificationHelpers";
+import LanguageToggle from "./LanguageToggle";
 import { NAV_LINKS, accountLinks, isActive } from "./navigation";
 
 function SearchForm({ className, idPrefix, onDone }) {
@@ -84,6 +85,7 @@ export default function Navbar() {
         <SearchForm className="header-search" idPrefix="header" />
 
         <div className="header-actions">
+          <LanguageToggle />
           {initializing ? null : signedIn ? (
             <>
               <Link to="/notifications" className="bell" aria-label={unreadLabel(unread)}>
@@ -141,6 +143,7 @@ export default function Navbar() {
               ))}
             </ul>
             <div className="mobile-menu__actions">
+              <LanguageToggle />
               {signedIn ? (
                 <>
                   {profile?.full_name && <p className="aside-text">Signed in as {profile.full_name}</p>}

@@ -10,6 +10,8 @@ import Alert from "@/components/ui/Alert";
 import Button from "@/components/ui/Button";
 import StatusBadge from "@/components/ui/StatusBadge";
 import CategoryBadge from "@/components/ui/CategoryBadge";
+import ResolutionVerification from "@/components/issues/ResolutionVerification";
+import DuplicatePanel from "@/components/issues/DuplicatePanel";
 import usePageTitle from "@/hooks/usePageTitle";
 import NotFoundPage from "@/pages/NotFoundPage";
 
@@ -87,12 +89,9 @@ export default function MyReportDetailPage() {
             <div className="report-photo-fallback">{report.image_path ? "The photo could not be loaded" : "No photo was added"}</div>
           )}
 
-          {afterUrl && (
-            <>
-              <h2 className="detail__heading">Resolution photo</h2>
-              <img className="report-photo" src={afterUrl} alt={`Photo showing the fix for the report: ${report.title}`} />
-            </>
-          )}
+          <DuplicatePanel reportId={report.id} mode="owner" onChanged={load} />
+
+          <ResolutionVerification reportId={report.id} title={report.title} status={report.status} before={photoUrl} after={afterUrl} onChanged={load} />
 
           <h2 className="detail__heading">What was reported</h2>
           <p className="detail__text">{report.description}</p>

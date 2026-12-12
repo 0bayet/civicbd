@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Send, RotateCcw, MapPin, CircleCheck, PencilLine, Eye } from "lucide-react";
+import { Send, RotateCcw, CircleCheck, PencilLine, Eye } from "lucide-react";
 import { CATEGORIES, getCategory } from "@/data/categories";
 import { LIMITS, validateReport, validateImage } from "@/lib/validators";
 import { createReport } from "@/lib/reports";
+import { buildMatchPayload } from "@/lib/duplicates";
+import { recordDuplicateMatches } from "@/lib/duplicateApi";
 import { friendlyReportError, formatRef } from "@/lib/reportHelpers";
 import { useAuth } from "@/context/AuthContext";
 import Alert from "../ui/Alert";
@@ -11,6 +13,8 @@ import Button from "../ui/Button";
 import FormField from "../ui/FormField";
 import ImageUpload from "./ImageUpload";
 import SimilarReports from "./SimilarReports";
+
+const LocationPicker = lazy(() => import("./LocationPicker"));
 
 const EMPTY_VALUES = {
   title: "",
@@ -34,17 +38,38 @@ export default function ReportForm() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [savedReport, setSavedReport] = useState(null);
+  const [place, setPlace] = useState(null);
+  const [disputes, setDisputes] = useState({});
+  const matchesRef = useRef([]);
+
+  useEffect(() => {
+    if (!values.latitude.trim() || !values.longitude.trim()) {
+      setPlace(null);
+      return undefined;
+    }
+    let active = true;
+    import("@/lib/geo").then(({ locate }) => active && setPlace(locate(values.latitude, values.longitude)));
+    return () => {
+      active = false;
+    };
+  }, [values.latitude, values.longitude]);
+
+  function setCoordinates({ latitude, longitude }) {
+    const next = { ...values, latitude, longitude };
+    setValues(next);
+    setErrors((current) => ({ ...current, latitude: undefined, longitude: undefined }));
+  }
 
   function setField(name, value) {
     const next = { ...values, [name]: value };
     setValues(next);
     if (errors[name]) {
-      setErrors((current) => ({ ...current, [name]: validateReport(next, photo)[name] }));
+      setErrors((current) => ({ ...current, [name]: validateReport(next, photo, { location: place })[name] }));
     }
   }
 
   function checkField(name) {
-    setErrors((current) => ({ ...current, [name]: validateReport(values, photo)[name] }));
+    setErrors((current) => ({ ...current, [name]: validateReport(values, photo, { location: place })[name] }));
   }
 
   function handlePhoto(file) {
@@ -55,7 +80,7 @@ export default function ReportForm() {
 
   function handleSubmit(event) {
     event.preventDefault();
-    const found = validateReport(values, photo);
+    const found = validateReport(values, photo, { location: place });
     setErrors(found);
 
     const firstInvalid = FIELD_ORDER.find((name) => found[name]);
@@ -75,10 +100,14 @@ export default function ReportForm() {
     setSubmitting(true);
     setSubmitError("");
     try {
-      const { report, error, stage } = await createReport(values, photo, user.id);
+      const { report, error, stage } = await createReport(values, photo, user.id, place?.district?.id ?? null);
       if (error) {
         setSubmitError(friendlyReportError(error, stage));
       } else {
+        try {
+          await recordDuplicateMatches(report.id, buildMatchPayload(matchesRef.current, disputes));
+        } catch {
+        }
         setSavedReport(report);
         setStep("done");
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -96,6 +125,7 @@ export default function ReportForm() {
     setShowSummary(false);
     setSubmitError("");
     setSavedReport(null);
+    setDisputes({});
     setStep("edit");
   }
 
@@ -155,6 +185,14 @@ export default function ReportForm() {
               {values.latitude && values.longitude ? ` (${values.latitude}, ${values.longitude})` : ""}
             </dd>
           </div>
+          {place?.district && (
+            <div>
+              <dt>Detected area</dt>
+              <dd>
+                {place.district.name} district, {place.division.charAt(0).toUpperCase() + place.division.slice(1)} division
+              </dd>
+            </div>
+          )}
           {values.notes.trim() && (
             <div>
               <dt>Notes</dt>
@@ -265,7 +303,7 @@ export default function ReportForm() {
         </div>
       </section>
 
-      <SimilarReports draft={values} />
+      <SimilarReports draft={values} disputes={disputes} onDisputesChange={setDisputes} onMatches={(found) => (matchesRef.current = found)} />
 
       <section className="card card--padded" aria-labelledby="section-location">
         <h2 className="card__title" id="section-location">
@@ -295,13 +333,9 @@ export default function ReportForm() {
             )}
           </FormField>
 
-          <div className="map-placeholder" aria-label="Map location picker placeholder">
-            <MapPin size={22} aria-hidden="true" />
-            <div>
-              <p className="map-placeholder__title">Map picker</p>
-              <p className="field__hint">Add coordinates if you know them. They are optional.</p>
-            </div>
-          </div>
+          <Suspense fallback={<div className="location-picker__map" aria-busy="true" />}>
+            <LocationPicker latitude={values.latitude} longitude={values.longitude} place={place} onChange={setCoordinates} />
+          </Suspense>
 
           <div className="form-grid form-grid--2">
             <FormField

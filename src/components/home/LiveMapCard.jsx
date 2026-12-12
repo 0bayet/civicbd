@@ -15,7 +15,7 @@ export default function LiveMapCard() {
           <ArrowRight size={16} aria-hidden="true" />
         </Link>
       </div>
-      <LiveMap fit="dhaka" />
+      <LiveMap fit="dhaka" locate />
     </section>
   );
 }
