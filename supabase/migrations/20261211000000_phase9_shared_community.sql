@@ -287,6 +287,6 @@ begin
   ) x;
   return v_rows;
 end;
-$$;
+$$; //stop here//
 revoke all on function public.admin_community_queue(text, int) from public, anon, authenticated;
 grant execute on function public.admin_community_queue(text, int) to authenticated;
