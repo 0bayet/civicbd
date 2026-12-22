@@ -13,6 +13,9 @@ import { reopenedLabel } from "@/lib/resolutionHelpers";
 import StatusBadge from "@/components/ui/StatusBadge";
 import CategoryBadge from "@/components/ui/CategoryBadge";
 import IssuePhoto from "@/components/issues/IssuePhoto";
+import ShareButton from "@/components/issues/ShareButton";
+import { daysBetween } from "@/lib/statsHelpers";
+import ExtraPhotos from "@/components/issues/ExtraPhotos";
 import IssueActions from "@/components/issues/IssueActions";
 import ResolutionVerification from "@/components/issues/ResolutionVerification";
 import IssueComments from "@/components/issues/IssueComments";
@@ -100,7 +103,14 @@ export default function IssueDetailPage() {
           )}
           <h1 className="detail__title">{issue.title}</h1>
 
+          {issue.status === "resolved" && daysBetween(issue.createdAt, issue.resolvedAt) !== null && (
+            <Alert variant="success" title={`Fixed in ${Math.max(1, Math.round(daysBetween(issue.createdAt, issue.resolvedAt)))} days`}>
+              Reported on {formatDate(issue.date)} and resolved on {formatDate(String(issue.resolvedAt).slice(0, 10))}.
+            </Alert>
+          )}
+
           <IssuePhoto issue={issue} tall />
+          {issue.source === "db" && <ExtraPhotos reportId={issue.id} title={issue.title} />}
 
           <h2 className="detail__heading">What was reported</h2>
           <p className="detail__text">{issue.description}</p>
@@ -166,6 +176,8 @@ export default function IssueDetailPage() {
           )}
 
           <IssueActions issue={issue} />
+
+          <ShareButton issue={issue} />
 
           <Button href={communityPath({ division: divisionIdFromName(issue.division), category: issue.category })} variant="secondary" block>
             Discuss in the community

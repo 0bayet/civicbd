@@ -3,6 +3,8 @@ import PageHeader from "@/components/ui/PageHeader";
 import LiveMap from "@/components/home/LiveMap";
 import { CATEGORIES } from "@/data/categories";
 import { STATUSES } from "@/data/statuses";
+import { DIVISIONS } from "@/data/divisions";
+import { divisionOf } from "@/lib/places";
 import IssueRow from "@/components/issues/IssueRow";
 import usePublicIssues from "@/hooks/usePublicIssues";
 import usePageTitle from "@/hooks/usePageTitle";
@@ -12,8 +14,11 @@ export default function MapPage() {
   const { issues: all, loading } = usePublicIssues();
   const [category, setCategory] = useState("all");
   const [status, setStatus] = useState("all");
-  const filtered = category !== "all" || status !== "all";
-  const matching = filtered ? all.filter((issue) => (category === "all" || issue.category === category) && (status === "all" || issue.status === status)) : all;
+  const [division, setDivision] = useState("all");
+  const [heat, setHeat] = useState(false);
+  const filtered = category !== "all" || status !== "all" || division !== "all";
+  const inDivision = (issue) => division === "all" || String(issue.division ?? divisionOf(issue) ?? "").toLowerCase() === division;
+  const matching = filtered ? all.filter((issue) => (category === "all" || issue.category === category) && (status === "all" || issue.status === status) && inDivision(issue)) : all;
   const issues = [...matching].sort((a, b) => (b.createdAt ?? b.date).localeCompare(a.createdAt ?? a.date));
 
   return (
@@ -44,14 +49,27 @@ export default function MapPage() {
               ))}
             </select>
           </div>
+          <div className="map-filters__field">
+            <label className="field__label" htmlFor="map-division">Division</label>
+            <select id="map-division" className="select" value={division} onChange={(event) => setDivision(event.target.value)}>
+              <option value="all">All divisions</option>
+              {DIVISIONS.map((item) => (
+                <option key={item.id} value={item.id}>{item.name}</option>
+              ))}
+            </select>
+          </div>
+          <label className="map-filters__field map-filters__check">
+            <input type="checkbox" checked={heat} onChange={(event) => setHeat(event.target.checked)} />
+            <span>Heatmap</span>
+          </label>
           {filtered && (
-            <button type="button" className="btn btn--ghost btn--md" onClick={() => { setCategory("all"); setStatus("all"); }}>
+            <button type="button" className="btn btn--ghost btn--md" onClick={() => { setCategory("all"); setStatus("all"); setDivision("all"); }}>
               <span>Reset filters</span>
             </button>
           )}
         </div>
         <div className="panel map-page__map">
-          <LiveMap fit="all" className="live-map--tall" category={category} status={status} locate />
+          <LiveMap fit="all" className="live-map--tall" category={category} status={status} division={division} heat={heat} locate />
         </div>
         <section className="panel map-page__list" aria-labelledby="map-list-title">
           <h2 className="panel__title" id="map-list-title">

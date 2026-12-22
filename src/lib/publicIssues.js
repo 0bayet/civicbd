@@ -147,3 +147,9 @@ export async function fetchTopContributors(limit = 5) {
     verified: row.verified_count,
   }));
 }
+
+export async function fetchTrendingScores() {
+  const { data, error } = await supabase.rpc("trending_reports", { p_limit: 50 });
+  if (error || !Array.isArray(data)) return { scores: {}, error: error ?? null };
+  return { scores: Object.fromEntries(data.map((row) => [row.id, row.score])), error: null };
+}

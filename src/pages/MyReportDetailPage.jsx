@@ -1,3 +1,4 @@
+import ExtraPhotos from "@/components/issues/ExtraPhotos";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, MapPin, Calendar, Check } from "lucide-react";
@@ -88,6 +89,7 @@ export default function MyReportDetailPage() {
           ) : (
             <div className="report-photo-fallback">{report.image_path ? "The photo could not be loaded" : "No photo was added"}</div>
           )}
+          <ExtraPhotos reportId={report.id} title={report.title} />
 
           <DuplicatePanel reportId={report.id} mode="owner" onChanged={load} />
 

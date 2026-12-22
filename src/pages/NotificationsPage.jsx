@@ -24,7 +24,7 @@ import {
 import NearbyAlertSettings from "@/components/dashboard/NearbyAlertSettings";
 import usePageTitle from "@/hooks/usePageTitle";
 
-const ICONS = { status: RefreshCw, comment: MessageSquare, account: ShieldAlert, nearby: MapPin, resolution: CheckCheck };
+const ICONS = { status: RefreshCw, comment: MessageSquare, account: ShieldAlert, nearby: MapPin, resolution: CheckCheck, community: MessageSquare };
 
 export default function NotificationsPage() {
   usePageTitle("Notifications");

@@ -8,6 +8,7 @@ import { countByStatus } from "@/lib/reportHelpers";
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import StatCard from "@/components/ui/StatCard";
+import ImpactCard from "@/components/dashboard/ImpactCard";
 import DashboardTabs from "@/components/dashboard/DashboardTabs";
 import MyReportsTable from "@/components/dashboard/MyReportsTable";
 import usePageTitle from "@/hooks/usePageTitle";
@@ -43,6 +44,8 @@ export default function DashboardPage() {
             Edit profile
           </Button>
         </section>
+
+        <ImpactCard />
 
         <div className="stat-grid">
           <StatCard label="Reports made" value={loading ? "…" : stats.total} icon={FileText} />

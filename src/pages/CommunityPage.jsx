@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { CirclePlus, RefreshCw, X } from "lucide-react";
+import { CirclePlus, PenSquare, RefreshCw, X } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { DIVISIONS } from "@/data/divisions";
 import { isSupabaseConfigured } from "@/lib/supabaseClient";
-import { fetchMessages } from "@/lib/community";
+import { fetchMessages, fetchMutedCount, unmuteAll } from "@/lib/community";
 import {
   COMMUNITY_CATEGORIES,
   PAGE_SIZE,
@@ -19,7 +19,7 @@ import Alert from "@/components/ui/Alert";
 import Button from "@/components/ui/Button";
 import PageHeader from "@/components/ui/PageHeader";
 import MessageCard from "@/components/community/MessageCard";
-import MessageComposer from "@/components/community/MessageComposer";
+import NewPostModal from "@/components/community/NewPostModal";
 import usePageTitle from "@/hooks/usePageTitle";
 
 export default function CommunityPage() {
@@ -31,6 +31,8 @@ export default function CommunityPage() {
   const sort = params.get("sort") === "top" ? "top" : "new";
   const [state, setState] = useState({ loading: true, error: false, items: [], more: false, loadingMore: false });
   const request = useRef(0);
+  const [composing, setComposing] = useState(false);
+  const [muted, setMuted] = useState(0);
 
   const updateParams = useCallback(
     (changes) => {
@@ -77,6 +79,27 @@ export default function CommunityPage() {
     load(0);
   }, [load, user?.id]);
 
+  useEffect(() => {
+    if (!isSupabaseConfigured || !user) {
+      setMuted(0);
+      return;
+    }
+    fetchMutedCount().then(({ count }) => setMuted(count)).catch(() => {});
+  }, [user?.id]);
+
+  async function clearMutes() {
+    const { error } = await unmuteAll();
+    if (!error) {
+      setMuted(0);
+      load(0);
+    }
+  }
+
+  function onMuted() {
+    setMuted((n) => n + 1);
+    load(0);
+  }
+
   function posted(message) {
     if (!message) return load(0);
     const matches = (!tags.division || message.division === tags.division) && (!tags.category || message.category === tags.category);
@@ -110,14 +133,12 @@ export default function CommunityPage() {
         )}
 
         {permission === "allowed" && (
-          <MessageComposer
-            key={`${tags.division}-${tags.category}`}
-            defaultDivision={tags.division}
-            defaultCategory={tags.category}
-            label={isAdmin ? "Post a message (shown as CivicBD team)" : "Post a message"}
-            placeholder="What is happening in your area?"
-            onPosted={posted}
-          />
+          <div className="new-post-bar">
+            <Button icon={PenSquare} onClick={() => setComposing(true)}>
+              New post
+            </Button>
+            <span className="aside-text">Share a message, photo or video with everyone.</span>
+          </div>
         )}
         {permission === "login" && (
           <Alert variant="info">
@@ -179,6 +200,11 @@ export default function CommunityPage() {
           </div>
         )}
 
+        {muted > 0 && (
+          <p className="aside-text" role="status">
+            You have muted {muted} {muted === 1 ? "person" : "people"}. <button type="button" className="message__link" onClick={clearMutes}>Unmute all</button>
+          </p>
+        )}
         {state.error && (
           <Alert variant="error" role="alert">
             Messages could not be loaded. Check your connection and press Refresh.
@@ -193,7 +219,7 @@ export default function CommunityPage() {
         ) : (
           <div className="message-list">
             {state.items.map((m) => (
-              <MessageCard key={m.id} message={m} permission={permission} isAdmin={isAdmin} onGone={gone} onTag={updateParams} />
+              <MessageCard key={m.id} message={m} permission={permission} isAdmin={isAdmin} onGone={gone} onTag={updateParams} onMuted={onMuted} />
             ))}
           </div>
         )}
@@ -205,6 +231,15 @@ export default function CommunityPage() {
           </div>
         )}
       </section>
+      <NewPostModal
+        open={composing}
+        onClose={() => setComposing(false)}
+        onPosted={posted}
+        userId={user?.id ?? ""}
+        isAdmin={isAdmin}
+        defaultDivision={tags.division}
+        defaultCategory={tags.category}
+      />
     </>
   );
 }

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Search, RotateCcw, SlidersHorizontal, SearchX, CloudOff, MapPin, X } from "lucide-react";
 import { CATEGORIES } from "@/data/categories";
@@ -6,12 +6,15 @@ import { STATUSES } from "@/data/statuses";
 import { DIVISIONS } from "@/data/divisions";
 import { getDistrict, districtOf, divisionOf } from "@/lib/places";
 import usePublicIssues from "@/hooks/usePublicIssues";
+import { isSupabaseConfigured } from "@/lib/supabaseClient";
+import { fetchTrendingScores } from "@/lib/publicIssues";
 import Button from "../ui/Button";
 import IssueCard from "./IssueCard";
 
 const PAGE_SIZE = 6;
 
 const SORT_OPTIONS = [
+  { id: "trending", label: "Trending this week" },
   { id: "newest", label: "Newest first", compare: (a, b) => b.date.localeCompare(a.date) },
   { id: "oldest", label: "Oldest first", compare: (a, b) => a.date.localeCompare(b.date) },
   { id: "supported", label: "Most supported", compare: (a, b) => b.supporters - a.supporters },
@@ -62,10 +65,22 @@ export default function IssuesExplorer() {
   const { issues, loading, error, reload } = usePublicIssues();
   const loadState = simulateError ? "error" : loading ? "loading" : error ? "error" : "ready";
   const load = () => reload();
+  const [scores, setScores] = useState({});
+
+  useEffect(() => {
+    if (filters.sort !== "trending" || !isSupabaseConfigured) return;
+    fetchTrendingScores()
+      .then(({ scores: next }) => setScores(next))
+      .catch(() => {});
+  }, [filters.sort]);
 
   const results = useMemo(() => {
     const query = filters.query.trim().toLowerCase();
-    const sorter = SORT_OPTIONS.find((option) => option.id === filters.sort) ?? SORT_OPTIONS[0];
+    const scoreOf = (issue) => (scores[issue.id] ?? 0) * 1000 + issue.supporters;
+    const sorter =
+      filters.sort === "trending"
+        ? { compare: (a, b) => scoreOf(b) - scoreOf(a) || b.date.localeCompare(a.date) }
+        : SORT_OPTIONS.find((option) => option.id === filters.sort) ?? SORT_OPTIONS[1];
 
     return issues
       .filter((issue) => filters.category === "all" || issue.category === filters.category)
@@ -73,7 +88,7 @@ export default function IssuesExplorer() {
       .filter((issue) => filters.status === "all" || issue.status === filters.status)
       .filter((issue) => !query || searchText(issue).includes(query))
       .sort(sorter.compare);
-  }, [issues, filters]);
+  }, [issues, filters, scores]);
 
   const statusCounts = useMemo(() => {
     const query = filters.query.trim().toLowerCase();

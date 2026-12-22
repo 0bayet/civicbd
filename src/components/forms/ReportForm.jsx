@@ -12,6 +12,7 @@ import Alert from "../ui/Alert";
 import Button from "../ui/Button";
 import FormField from "../ui/FormField";
 import ImageUpload from "./ImageUpload";
+import ExtraPhotoPicker from "./ExtraPhotoPicker";
 import SimilarReports from "./SimilarReports";
 
 const LocationPicker = lazy(() => import("./LocationPicker"));
@@ -32,6 +33,8 @@ export default function ReportForm() {
   const { user } = useAuth();
   const [values, setValues] = useState(EMPTY_VALUES);
   const [photo, setPhoto] = useState(null);
+  const [extras, setExtras] = useState([]);
+  const [extraProblem, setExtraProblem] = useState("");
   const [errors, setErrors] = useState({});
   const [step, setStep] = useState("edit");
   const [showSummary, setShowSummary] = useState(false);
@@ -100,7 +103,7 @@ export default function ReportForm() {
     setSubmitting(true);
     setSubmitError("");
     try {
-      const { report, error, stage } = await createReport(values, photo, user.id, place?.district?.id ?? null);
+      const { report, error, stage } = await createReport(values, photo, user.id, place?.district?.id ?? null, photo ? extras : []);
       if (error) {
         setSubmitError(friendlyReportError(error, stage));
       } else {
@@ -121,6 +124,7 @@ export default function ReportForm() {
   function reset() {
     setValues(EMPTY_VALUES);
     setPhoto(null);
+    setExtras([]);
     setErrors({});
     setShowSummary(false);
     setSubmitError("");
@@ -427,6 +431,13 @@ export default function ReportForm() {
               />
             )}
           </FormField>
+          {photo && (
+            <div>
+              <p className="field__hint">Up to 3 more photos from other angles (optional).</p>
+              <ExtraPhotoPicker files={extras} onChange={setExtras} onProblem={setExtraProblem} />
+              {extraProblem && <p className="field__error">{extraProblem}</p>}
+            </div>
+          )}
         </div>
       </section>
 
