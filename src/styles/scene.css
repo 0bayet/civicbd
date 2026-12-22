@@ -1,0 +1,56 @@
+.scene { border-radius: var(--radius-lg, 16px); overflow: hidden; border: 1px solid var(--color-border); background: #cfe4ff; }
+.scene svg { display: block; width: 100%; height: auto; }
+.scene__caption { margin: 0; padding: var(--space-2) var(--space-4); background: var(--color-surface); color: var(--color-muted); font-size: var(--text-sm); text-align: center; }
+.scene--mobile { display: block; max-width: 520px; margin-inline: auto; width: 100%; }
+@media (min-width: 900px) { .scene--mobile { display: none; } }
+.scene-sky { fill: #cfe4ff; }
+.scene-grass { fill: #7cc78a; }
+.scene-road { fill: #4b556b; }
+.scene-soil { fill: #8a6b4a; }
+.scene-puddle { fill: #6aa8ff; opacity: 0.6; }
+
+.scene svg * { transform-box: fill-box; }
+
+@keyframes scene-spin { to { transform: rotate(360deg); } }
+@keyframes scene-drift { 0% { transform: translateX(-12px); } 50% { transform: translateX(14px); } 100% { transform: translateX(-12px); } }
+@keyframes scene-grow-tree { 0%, 8% { transform: scaleY(0.25); } 55%, 90% { transform: scaleY(1); } 100% { transform: scaleY(0.25); } }
+@keyframes scene-grow-crown { 0%, 25% { transform: scale(0); } 60%, 90% { transform: scale(1); } 100% { transform: scale(0); } }
+@keyframes scene-pour { 0%, 10% { transform: rotate(0); } 25%, 55% { transform: rotate(-28deg); } 70%, 100% { transform: rotate(0); } }
+@keyframes scene-fall { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(28px); opacity: 0; } }
+@keyframes scene-dig { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(14deg); } }
+@keyframes scene-fill { 0%, 20% { opacity: 0; } 60%, 92% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes scene-roll { 0%, 100% { transform: translateX(14px); } 50% { transform: translateX(-30px); } }
+@keyframes scene-spurt { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: 1; } 60% { transform: translate(var(--dx, 0px), -26px); opacity: 1; } 100% { transform: translate(var(--dx, 0px), 0); opacity: 0; } }
+@keyframes scene-leak-life { 0%, 45% { opacity: 1; } 55%, 92% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes scene-clamp-in { 0%, 45% { opacity: 0; transform: translateY(-10px); } 58%, 92% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-10px); } }
+@keyframes scene-turn { 0%, 100% { transform: rotate(-14deg); } 50% { transform: rotate(8deg); } }
+
+.scene-rays { transform-origin: 425px 46px; transform-box: view-box !important; animation: scene-spin 24s linear infinite; }
+.scene-cloud--a { animation: scene-drift 14s ease-in-out infinite; }
+.scene-cloud--b { animation: scene-drift 18s ease-in-out infinite reverse; }
+.scene-tree { transform-origin: 50% 100%; animation: scene-grow-tree 9s ease-in-out infinite; }
+.scene-crown { transform-origin: 50% 100%; animation: scene-grow-crown 9s ease-in-out infinite; }
+.scene-can { transform-origin: 0% 100%; animation: scene-pour 9s ease-in-out infinite; }
+.scene-drop { animation: scene-fall 1.4s ease-in infinite; opacity: 0; }
+.scene-drop--2 { animation-delay: 0.45s; }
+.scene-drop--3 { animation-delay: 0.9s; }
+.scene-shovel { transform-origin: 50% 100%; animation: scene-dig 2.4s ease-in-out infinite; }
+.scene-patch { animation: scene-fill 9s ease-in-out infinite; }
+.scene-roller { animation: scene-roll 9s ease-in-out infinite; }
+.scene-leak { animation: scene-leak-life 9s ease-in-out infinite; }
+.scene-spurt { animation: scene-spurt 1.2s ease-out infinite; opacity: 0; }
+.scene-spurt--1 { --dx: 0px; }
+.scene-spurt--2 { --dx: 14px; animation-delay: 0.3s; }
+.scene-spurt--3 { --dx: -14px; animation-delay: 0.6s; }
+.scene-clamp { animation: scene-clamp-in 9s ease-in-out infinite; }
+.scene-wrench { transform-origin: 100% 0%; animation: scene-turn 1.8s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .scene svg *, .scene-rays { animation: none !important; }
+  .scene-drop, .scene-spurt { opacity: 0; }
+  .scene-patch, .scene-clamp { opacity: 1; }
+  .scene-leak { opacity: 0; }
+}
+.scene--aside { margin-top: var(--space-5); }
+.auth__aside .scene { border-color: rgba(255, 255, 255, 0.18); }
+.auth__aside .scene__caption { background: rgba(0, 0, 0, 0.4); color: #d7f2e3; }

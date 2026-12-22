@@ -5,7 +5,7 @@ import usePageTitle from "@/hooks/usePageTitle";
 export default function RegisterPage() {
   usePageTitle("Create an account");
   return (
-    <AuthShell title="Create your account" description="Register to report problems and track them until they are fixed.">
+    <AuthShell mode="register" title="Create your account" description="Register to report problems and track them until they are fixed.">
       <RegisterForm />
     </AuthShell>
   );

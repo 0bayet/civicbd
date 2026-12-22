@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  canEditMessage,
+  detectMediaType,
+  mediaKindFromPath,
+  validateMedia,
   validateMessage, validateReason, hasLink, postPermission, timeAgo, applyVote, applyUpvote, communityPath, cleanTags, divisionIdFromName, categoryById,
   insertInsertedMessage, canShowPinButton, friendlyCommunityError, divisionById, MESSAGE_MAX,
 } from "../src/lib/communityHelpers.js";
@@ -97,4 +101,34 @@ test("tags are cleaned and turned into a community link", () => {
   assert.equal(divisionIdFromName(null), "");
   assert.equal(categoryById("roads").label, "Roads & potholes");
   assert.equal(categoryById("zzz"), null);
+});
+
+test("own messages can be edited for 15 minutes only", () => {
+  const now = Date.parse("2026-12-12T10:00:00Z");
+  const fresh = { is_mine: true, created_at: "2026-12-12T09:50:00Z" };
+  const old = { is_mine: true, created_at: "2026-12-12T09:30:00Z" };
+  assert.equal(canEditMessage(fresh, now), true);
+  assert.equal(canEditMessage(old, now), false);
+  assert.equal(canEditMessage({ ...fresh, is_mine: false }, now), false);
+});
+
+test("media types are detected from file bytes", () => {
+  const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0]);
+  const mp4 = new Uint8Array([0, 0, 0, 0x18, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d]);
+  const webm = new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 0, 0, 0, 0, 0, 0, 0, 0]);
+  const text = new Uint8Array(12).fill(65);
+  assert.deepEqual(detectMediaType(jpeg), { kind: "image", mime: "image/jpeg", ext: "jpg" });
+  assert.equal(detectMediaType(mp4).kind, "video");
+  assert.equal(detectMediaType(webm).ext, "webm");
+  assert.equal(detectMediaType(text), null);
+  assert.equal(detectMediaType(new Uint8Array(3)), null);
+});
+
+test("media size limits and kinds", () => {
+  assert.equal(mediaKindFromPath("a/b.mp4"), "video");
+  assert.equal(mediaKindFromPath("a/b.jpg"), "image");
+  assert.equal(mediaKindFromPath(""), "");
+  assert.notEqual(validateMedia({ type: "image/png", size: 6 * 1024 * 1024 }), "");
+  assert.equal(validateMedia({ type: "video/mp4", size: 20 * 1024 * 1024 }), "");
+  assert.notEqual(validateMedia({ type: "video/mp4", size: 30 * 1024 * 1024 }), "");
 });

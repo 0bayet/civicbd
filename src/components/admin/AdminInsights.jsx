@@ -8,6 +8,7 @@ import { getStatus } from "@/data/statuses";
 import { formatDate } from "@/lib/format";
 import { distributionBars, formatAverage } from "@/lib/resolutionHelpers";
 import { formatRef } from "@/lib/reportHelpers";
+import AdminHotspots from "./AdminHotspots";
 import Alert from "../ui/Alert";
 import Button from "../ui/Button";
 import StatCard from "../ui/StatCard";
@@ -63,6 +64,7 @@ export default function AdminInsights() {
 
   return (
     <div className="admin-insights">
+      <AdminHotspots />
       <div className="admin-insights__range" role="group" aria-label="Time range">
         {RANGES.map((range) => (
           <button key={range} type="button" className="admin-chip" aria-pressed={range === days} onClick={() => setDays(range)}>

@@ -85,8 +85,8 @@ begin
   perform public.t('M11 replies to replies are refused', e is not null, coalesce(e, 'allowed'));
   e := public.t_say('x', 'sylhet', 'Reply that carries a tag', 'a1');
   perform public.t('M12 a reply cannot carry a division tag', e is not null, coalesce(e, 'allowed'));
-  e := public.t_err('update public.community_messages set body = ''edited'' where user_id = auth.uid()');
-  perform public.t('M13 messages cannot be edited through the API', e is not null, coalesce(e, 'allowed'));
+  e := public.t_err('update public.community_messages set division = ''sylhet'' where user_id = auth.uid()');
+  perform public.t('M13 tags cannot be changed through the API', e is not null, coalesce(e, 'allowed'));
   e := public.t_err('update public.community_messages set pinned = true where user_id = auth.uid()');
   perform public.t('M14 pinned cannot be changed through the API', e is not null, coalesce(e, 'allowed'));
   select count(*) into n from public.community_feed where division = 'dhaka';

@@ -1,0 +1,176 @@
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #0d1426;
+  --color-surface: #151e36;
+  --color-surface-2: #1b2745;
+  --color-ink: #e8ecf8;
+  --color-muted: #a8b3d0;
+  --color-faint: #8d99b9;
+  --color-border: #2a3659;
+  --color-border-strong: #3b4a75;
+
+  --color-primary: #38b184;
+  --color-primary-hover: #4cc496;
+  --color-primary-soft: #14392e;
+  --color-primary-ink: #04271b;
+  --color-link: #8fb2ff;
+  --color-deep: #1d7a58;
+  --color-accent: #f2b632;
+
+  --status-pending-soft: #3a1b1d;
+  --status-pending-ink: #ff9b92;
+  --status-verified-soft: #1a2a52;
+  --status-verified-ink: #9db8ff;
+  --status-in_progress-soft: #3b2a12;
+  --status-in_progress-ink: #ffc072;
+  --status-resolved-soft: #123826;
+  --status-resolved-ink: #77e0a5;
+  --status-rejected-soft: #272c3a;
+  --status-rejected-ink: #b7bfd0;
+
+  --tint-blue: #1a2a52;
+  --tint-green: #123826;
+  --tint-purple: #2a2152;
+  --tint-peach: #3b2a12;
+
+  --color-danger: #ff8a80;
+  --color-danger-soft: #3a1b1d;
+  --color-warning-soft: #3a2f12;
+  --color-warning-border: #6b5520;
+  --color-warning-ink: #f3d78d;
+  --color-info-soft: #172647;
+  --color-info-border: #2f4a85;
+  --color-info-ink: #a9c3ff;
+  --color-success-soft: #123826;
+  --color-success-border: #1f6b49;
+  --color-success-ink: #8be8b4;
+
+  --shadow-sm: 0 6px 22px -12px rgba(0, 0, 0, 0.6);
+  --shadow-md: 0 14px 34px -14px rgba(0, 0, 0, 0.7);
+  --shadow-lg: 0 24px 60px -26px rgba(0, 0, 0, 0.8);
+  --focus-ring: 0 0 0 3px rgba(143, 178, 255, 0.45);
+}
+
+:root[data-theme="dark"] html,
+html[data-theme="dark"] { background: #0d1426; }
+html[data-theme="dark"] body {
+  background:
+    radial-gradient(1100px 520px at 6% -4%, rgba(40, 62, 120, 0.55), transparent 62%),
+    radial-gradient(900px 520px at 100% 28%, rgba(60, 46, 120, 0.4), transparent 60%),
+    linear-gradient(180deg, #0d1426 0%, #0f1730 50%, #0d1426 100%);
+  background-repeat: no-repeat;
+}
+
+html[data-theme="dark"] .site-header { background: rgba(13, 20, 38, 0.82); }
+html[data-theme="dark"] .menu-toggle,
+html[data-theme="dark"] .btn--outline,
+html[data-theme="dark"] .skeleton,
+html[data-theme="dark"] .heroes__empty,
+html[data-theme="dark"] .stage,
+html[data-theme="dark"] .issue-thumb__icon { background: var(--color-surface); border-color: var(--color-border); }
+html[data-theme="dark"] .track__chip,
+html[data-theme="dark"] .impact__tabs button,
+html[data-theme="dark"] .division-health__stat,
+html[data-theme="dark"] .map-filters__chips button { background: var(--color-surface); color: var(--color-ink); }
+html[data-theme="dark"] .skeleton__block { background: linear-gradient(90deg, #1b2745 25%, #24325a 50%, #1b2745 75%); background-size: 200% 100%; }
+html[data-theme="dark"] .priority__item:hover,
+html[data-theme="dark"] .issue-row:hover { background: rgba(60, 80, 140, 0.25); }
+html[data-theme="dark"] .issue-row + .issue-row { border-top-color: rgba(120, 140, 200, 0.2); }
+html[data-theme="dark"] .btn--ghost:hover,
+html[data-theme="dark"] .main-nav__link:hover { background: rgba(56, 177, 132, 0.14); }
+
+html[data-theme="dark"] .track__title,
+html[data-theme="dark"] .panel__title,
+html[data-theme="dark"] .hero__title,
+html[data-theme="dark"] .stat__label,
+html[data-theme="dark"] .hero__lead,
+html[data-theme="dark"] .detail__text,
+html[data-theme="dark"] .prose > p,
+html[data-theme="dark"] .category-card__text { color: var(--color-ink); }
+html[data-theme="dark"] .hero__accent,
+html[data-theme="dark"] .hero__bn { color: #5fe0a6; }
+html[data-theme="dark"] .map-card .panel__title svg { color: #8fb2ff; }
+
+html[data-theme="dark"] .textarea[aria-invalid="true"],
+html[data-theme="dark"] .dropzone--error { background: #2a1618; }
+html[data-theme="dark"] .alert--error { border-color: #7a2f2b; color: #ffb4ae; }
+
+html[data-theme="dark"] .tone-roads { --tone-bg: #3b2a12; --tone-fg: #ffc072; }
+html[data-theme="dark"] .tone-waste { --tone-bg: #123826; --tone-fg: #86e3ad; }
+html[data-theme="dark"] .tone-drainage { --tone-bg: #1a2a52; --tone-fg: #9db8ff; }
+html[data-theme="dark"] .tone-streetlight { --tone-bg: #2a2152; --tone-fg: #c2b0ff; }
+html[data-theme="dark"] .tone-infrastructure { --tone-bg: #40202b; --tone-fg: #ff9fb4; }
+html[data-theme="dark"] .tone-water { --tone-bg: #12333f; --tone-fg: #7fd6f0; }
+html[data-theme="dark"] .tone-other { --tone-bg: #272c3a; --tone-fg: #b7bfd0; }
+html[data-theme="dark"] .stat__icon--green { background: #123826; }
+html[data-theme="dark"] .stat__icon--blue { background: #1a2a52; }
+html[data-theme="dark"] .stat__icon--orange { background: #3b2a12; }
+html[data-theme="dark"] .stat__icon--purple { background: #2a2152; }
+html[data-theme="dark"] .hero-card--gold { --tier: #f2b632; --tier-soft: #3a2f12; }
+html[data-theme="dark"] .hero-card--silver { --tier: #b7c3dd; --tier-soft: #242c42; }
+html[data-theme="dark"] .hero-card--bronze { --tier: #e49a62; --tier-soft: #3a2616; }
+
+html[data-theme="dark"] .map-filters__chips button.is-on,
+html[data-theme="dark"] .ba__toggle button.is-on,
+html[data-theme="dark"] .impact__tabs button.is-on,
+html[data-theme="dark"] .track-step--done .track-step__dot,
+html[data-theme="dark"] .priority__item:first-child .priority__rank { color: var(--color-primary-ink); }
+html[data-theme="dark"] .leaflet-marker-icon.marker-cluster div { color: var(--color-primary-ink); }
+
+html[data-theme="dark"] .live-map,
+html[data-theme="dark"] .live-map__canvas { background: #1b2745; }
+html[data-theme="dark"] .leaflet-tile-pane { filter: brightness(0.72) contrast(1.05) saturate(0.85); }
+html[data-theme="dark"] .leaflet-control-attribution { background: rgba(13, 20, 38, 0.8) !important; color: var(--color-muted); }
+html[data-theme="dark"] .leaflet-control-attribution a { color: var(--color-link); }
+html[data-theme="dark"] .division-map__district path { stroke: #151e36; }
+html[data-theme="dark"] .division-map__labels text.is-current { stroke: #151e36; }
+
+html[data-theme="dark"] .badge-pill--gold { background: #3a2f12; color: #f5d57a; border-color: #6b5520; }
+html[data-theme="dark"] .badge-pill--silver { background: #242c42; color: #c9d3ea; border-color: #3b4a75; }
+html[data-theme="dark"] .badge-pill--bronze { background: #3a2616; color: #f0b88a; border-color: #6b4220; }
+
+html[data-theme="dark"] .modal { background: rgba(3, 6, 14, 0.72); }
+html[data-theme="dark"] .scene { border-color: var(--color-border); }
+
+.theme-toggle { display: inline-grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--color-border-strong); border-radius: 999px; background: var(--color-surface); color: var(--color-ink); cursor: pointer; }
+.theme-toggle:hover { border-color: var(--color-primary); color: var(--color-primary); }
+.theme-toggle:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+
+html[data-theme="dark"] .scene { background: #1a2750; }
+html[data-theme="dark"] .scene-sky { fill: #1a2750; }
+html[data-theme="dark"] .scene-grass { fill: #2f7a52; }
+html[data-theme="dark"] .scene-soil { fill: #5d4630; }
+html[data-theme="dark"] .scene-cloud { opacity: 0.35; }
+
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .stat,
+html[data-theme="dark"] .table-wrap,
+html[data-theme="dark"] .state-panel,
+html[data-theme="dark"] .track__panel,
+html[data-theme="dark"] .recent-card,
+html[data-theme="dark"] .hero-card,
+html[data-theme="dark"] .mobile-menu { background: var(--color-surface); border-color: var(--color-border); color: var(--color-ink); }
+html[data-theme="dark"] .btn--secondary { background: var(--color-surface-2); color: var(--color-ink); border-color: var(--color-border-strong); box-shadow: none; }
+html[data-theme="dark"] .bell,
+html[data-theme="dark"] .track__field input,
+html[data-theme="dark"] .header-search input,
+html[data-theme="dark"] .track-step__dot,
+html[data-theme="dark"] .live-map__note,
+html[data-theme="dark"] .live-map__legend,
+html[data-theme="dark"] .live-map__locate p,
+html[data-theme="dark"] .map-city,
+html[data-theme="dark"] .category-card__icon,
+html[data-theme="dark"] .dropzone__icon,
+html[data-theme="dark"] .stage__badge { background: var(--color-surface-2); color: var(--color-ink); }
+html[data-theme="dark"] .ba__handle,
+html[data-theme="dark"] .ba__grip { background: var(--color-surface-2); }
+html[data-theme="dark"] .status-tab { background: var(--color-surface); color: var(--color-ink); }
+html[data-theme="dark"] .status-tab[aria-pressed="true"] { background: var(--color-deep); color: #fff; }
+html[data-theme="dark"] .input,
+html[data-theme="dark"] .select,
+html[data-theme="dark"] .textarea { background: var(--color-surface-2); color: var(--color-ink); border-color: var(--color-border-strong); }
+html[data-theme="dark"] .input::placeholder,
+html[data-theme="dark"] .textarea::placeholder { color: var(--color-faint); }
+html[data-theme="dark"] .auth__aside { color: #eaf7f0; }
+html[data-theme="dark"] .auth__aside h2 { color: #fff; }

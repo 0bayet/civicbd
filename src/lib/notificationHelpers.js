@@ -82,6 +82,7 @@ export function notificationLink(item) {
   if ((item?.kind === "nearby" || item?.kind === "resolution") && item.report_id) return `/issues/${item.report_id}`;
   if (item?.kind === "duplicate" && item.report_id) return `/my-reports/${item.report_id}`;
   if (item?.kind === "reopen" && item.report_id) return `/admin/reports/${item.report_id}`;
+  if (item?.kind === "community") return "/community";
   return "/dashboard";
 }
 

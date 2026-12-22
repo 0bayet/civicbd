@@ -1,10 +1,14 @@
 import { useEffect, useState } from "react";
-import { ArrowBigUp, ThumbsUp, ThumbsDown, Flag, MessageCircle, Pin, PinOff, BadgeCheck, Trash2, EyeOff } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowBigUp, ThumbsUp, ThumbsDown, Flag, MessageCircle, Pin, PinOff, BadgeCheck, Trash2, EyeOff, Pencil, VolumeX, Link2, Trophy } from "lucide-react";
 import {
   adminDeleteMessage,
   adminPinMessage,
   adminSetMessageHidden,
+  communityImageUrl,
   deleteOwnMessage,
+  editMessage,
+  muteAuthor,
   fetchReplies,
   flagMessage,
   setUpvote,
@@ -16,16 +20,21 @@ import {
   applyVote,
   categoryById,
   divisionById,
+  canEditMessage,
+  heroBadge,
   canShowPinButton,
+  mediaKindFromPath,
+  validateMessage,
   friendlyCommunityError,
   timeAgo,
   validateReason,
 } from "@/lib/communityHelpers";
+import { formatRef } from "@/lib/reportHelpers";
 import Alert from "../ui/Alert";
 import Button from "../ui/Button";
 import MessageComposer from "./MessageComposer";
 
-export default function MessageCard({ message, permission, isAdmin, isReply = false, onGone, onReplyCountChange, onTag }) {
+export default function MessageCard({ message, permission, isAdmin, isReply = false, onGone, onReplyCountChange, onTag, onMuted }) {
   const [m, setM] = useState(message);
   const [notice, setNotice] = useState({ kind: "", text: "" });
   const [busy, setBusy] = useState(false);
@@ -33,6 +42,7 @@ export default function MessageCard({ message, permission, isAdmin, isReply = fa
   const [flagged, setFlagged] = useState(false);
   const [mode, setMode] = useState("");
   const [reason, setReason] = useState("");
+  const [draft, setDraft] = useState(message.body);
   const [reasonError, setReasonError] = useState("");
   const [replies, setReplies] = useState({ open: false, loading: false, error: false, items: [] });
 
@@ -103,7 +113,7 @@ export default function MessageCard({ message, permission, isAdmin, isReply = fa
   }
 
   function removeOwn() {
-    run(() => deleteOwnMessage(m.id), () => onGone?.(m.id));
+    run(() => deleteOwnMessage(m.id, m.image_path), () => onGone?.(m.id));
   }
 
   function report() {
@@ -134,6 +144,38 @@ export default function MessageCard({ message, permission, isAdmin, isReply = fa
     if (problem) return;
     const task = mode === "hide" ? () => adminSetMessageHidden(m.id, true, reason) : () => adminDeleteMessage(m.id, reason);
     run(task, () => onGone?.(m.id));
+  }
+
+  async function saveEdit(event) {
+    event.preventDefault();
+    const problem = validateMessage(draft);
+    if (problem) {
+      showNotice("error", problem);
+      return;
+    }
+    if (busy) return;
+    setBusy(true);
+    try {
+      const { error, fresh } = await editMessage(m.id, draft);
+      if (error) {
+        showNotice("error", friendlyCommunityError(error, "edit"));
+        return;
+      }
+      setM({ ...m, body: fresh?.body ?? draft.trim(), edited_at: fresh?.edited_at ?? new Date().toISOString() });
+      setMode("");
+      setNotice({ kind: "", text: "" });
+    } catch {
+      showNotice("error", friendlyCommunityError({ name: "AuthRetryableFetchError" }, "edit"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function mute() {
+    run(
+      () => muteAuthor(m.id),
+      () => onMuted?.()
+    );
   }
 
   async function toggleReplies() {
@@ -176,9 +218,13 @@ export default function MessageCard({ message, permission, isAdmin, isReply = fa
           <span className="message__author">
             {m.is_mine ? "You" : m.author_name}
             {m.is_official && (
-              <span className="message__team" title="CivicBD team">
-                <BadgeCheck size={16} aria-hidden="true" />
-                <span className="visually-hidden">CivicBD team</span>
+              <span className="badge-pill badge-pill--admin" title="CivicBD team">
+                <BadgeCheck size={14} aria-hidden="true" /> Admin
+              </span>
+            )}
+            {!m.is_official && heroBadge(m.hero_tier) && (
+              <span className={`badge-pill badge-pill--hero badge-pill--${m.hero_tier}`} title="Top Civic Hero">
+                <Trophy size={13} aria-hidden="true" /> {heroBadge(m.hero_tier).label}
               </span>
             )}
           </span>
@@ -187,7 +233,47 @@ export default function MessageCard({ message, permission, isAdmin, isReply = fa
           </time>
         </header>
 
-        <p className="message__body" translate="no">{m.body}</p>
+        {mode === "edit" ? (
+          <form onSubmit={saveEdit} noValidate className="message__edit">
+            <label className="visually-hidden" htmlFor={`edit-${m.id}`}>
+              Edit your message
+            </label>
+            <textarea id={`edit-${m.id}`} className="textarea" rows={3} value={draft} onChange={(event) => setDraft(event.target.value)} translate="no" />
+            <div className="form-actions">
+              <Button type="submit" size="sm" disabled={busy}>
+                {busy ? "Saving…" : "Save"}
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => setMode("")}>
+                Cancel
+              </Button>
+            </div>
+          </form>
+        ) : (
+          <p className="message__body" translate="no">
+            {m.body}
+            {m.edited_at && <span className="message__edited"> (edited)</span>}
+          </p>
+        )}
+
+        {m.image_path && (
+          <div className="message__media">
+            {mediaKindFromPath(m.image_path) === "video" ? (
+              <video src={communityImageUrl(m.image_path)} controls preload="metadata" />
+            ) : (
+              <img src={communityImageUrl(m.image_path)} alt="Photo shared with this post" loading="lazy" />
+            )}
+          </div>
+        )}
+
+        {m.report_id && m.report_title && (
+          <Link className="message__report" to={`/issues/${m.report_id}`}>
+            <Link2 size={16} aria-hidden="true" />
+            <span translate="no">
+              {formatRef(m.report_ref)} · {m.report_title}
+            </span>
+            {m.report_status && <span className="tag">{String(m.report_status).replace("_", " ")}</span>}
+          </Link>
+        )}
 
         {(m.division || m.category) && (
           <div className="message__tags">
@@ -251,6 +337,25 @@ export default function MessageCard({ message, permission, isAdmin, isReply = fa
         {canAct && !m.is_mine && !flagged && (
           <button type="button" className="message__link" onClick={report} disabled={busy}>
             <Flag size={15} aria-hidden="true" /> Report
+          </button>
+        )}
+
+        {m.is_mine && canEditMessage(m) && mode !== "edit" && (
+          <button
+            type="button"
+            className="message__link"
+            onClick={() => {
+              setDraft(m.body);
+              setMode("edit");
+            }}
+          >
+            <Pencil size={15} aria-hidden="true" /> Edit
+          </button>
+        )}
+
+        {canAct && !m.is_mine && !isReply && !m.is_official && (
+          <button type="button" className="message__link" onClick={mute} disabled={busy}>
+            <VolumeX size={15} aria-hidden="true" /> Mute
           </button>
         )}
 

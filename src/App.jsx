@@ -9,6 +9,7 @@ import RegisterPage from "@/pages/RegisterPage";
 import DashboardPage from "@/pages/DashboardPage";
 import AdminPage from "@/pages/AdminPage";
 import AdminReportPage from "@/pages/AdminReportPage";
+import StatsPage from "@/pages/StatsPage";
 import MapPage from "@/pages/MapPage";
 import AboutPage from "@/pages/AboutPage";
 import PrivacyPage from "@/pages/PrivacyPage";
@@ -38,6 +39,7 @@ export default function App() {
           <Route path="/issues" element={<IssuesPage />} />
           <Route path="/issues/:id" element={<IssueDetailPage />} />
           <Route path="/map" element={<MapPage />} />
+          <Route path="/stats" element={<StatsPage />} />
           <Route path="/community" element={<CommunityPage />} />
           <Route path="/community/:division" element={<CommunityDivisionRedirect />} />
           <Route element={<GuestOnly />}>

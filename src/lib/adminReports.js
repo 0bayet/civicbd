@@ -143,3 +143,8 @@ export async function bulkSetStatus({ ids, status, note }) {
   if (!error) invalidatePublicIssues();
   return { result: error ? null : data, error };
 }
+
+export async function fetchHotspots(days = 7, min = 3) {
+  const { data, error } = await supabase.rpc("admin_hotspots", { p_days: days, p_min: min });
+  return { hotspots: error ? null : data, error };
+}

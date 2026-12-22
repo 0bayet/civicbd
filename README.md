@@ -137,3 +137,18 @@ Resolution needs an after photo; reporters confirm or reopen and rate the fix; n
 
 ## Phase 9: Community and language
 One shared community feed with division and issue tags, replies, upvote, like/dislike, reports, and admin pin/hide/delete, plus a Bangla / English switch. See `docs/PHASE9_SETUP.md` (run the 3 SQL files first).
+
+
+## Phase 10: New post, media and reports
+
+See `docs/PHASE10_SETUP.md`. SQL order is now four files (phase8, phase8b, phase9, phase10). Tests: `npm test` and the SQL files in `supabase/tests/`.
+
+
+## Phase 11: Badges, theme, stats
+
+See `docs/PHASE11_SETUP.md`. One new SQL file (`20261213000000_phase11_badges_stats.sql`).
+
+
+## Phase 12: Points, leaderboard, share card, heatmap
+
+See `docs/PHASE12_SETUP.md`. One new SQL file (`20261214000000_phase12_points_leaderboard.sql`).

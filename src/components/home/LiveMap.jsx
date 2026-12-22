@@ -7,7 +7,7 @@ import "leaflet.markercluster/dist/MarkerCluster.css";
 import "leaflet.markercluster/dist/MarkerCluster.Default.css";
 import { LocateFixed } from "lucide-react";
 import usePublicIssues from "@/hooks/usePublicIssues";
-import { districtOf } from "@/lib/places";
+import { districtOf, divisionOf } from "@/lib/places";
 import { STATUSES, getStatus } from "@/data/statuses";
 
 const TILES = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
@@ -38,13 +38,17 @@ const hasPosition = (issue) => Number.isFinite(issue.lat) && Number.isFinite(iss
 
 export const isMappable = (issue) => hasPosition(issue) && !issue.duplicateOf;
 
-export function filterMapIssues(issues, { category = "all", status = "all" } = {}) {
+export function filterMapIssues(issues, { category = "all", status = "all", division = "all" } = {}) {
   return issues.filter(
-    (issue) => isMappable(issue) && (category === "all" || issue.category === category) && (status === "all" || issue.status === status)
+    (issue) =>
+      isMappable(issue) &&
+      (category === "all" || issue.category === category) &&
+      (status === "all" || issue.status === status) &&
+      (division === "all" || String(issue.division ?? divisionOf(issue) ?? "").toLowerCase() === division)
   );
 }
 
-export default function LiveMap({ fit = "dhaka", className = "", category = "all", status = "all", locate = false }) {
+export default function LiveMap({ fit = "dhaka", className = "", category = "all", status = "all", division = "all", heat = false, locate = false }) {
   const containerRef = useRef(null);
   const layerRef = useRef(null);
   const mapRef = useRef(null);
@@ -54,7 +58,7 @@ export default function LiveMap({ fit = "dhaka", className = "", category = "all
   const navigate = useNavigate();
   const { issues, loading } = usePublicIssues();
 
-  const withPosition = filterMapIssues(issues, { category, status });
+  const withPosition = filterMapIssues(issues, { category, status, division });
   const missing = issues.filter((issue) => !hasPosition(issue) && !issue.duplicateOf).length;
 
   useEffect(() => {
@@ -136,7 +140,40 @@ export default function LiveMap({ fit = "dhaka", className = "", category = "all
     const pad = fit === "all" ? 48 : 30;
     map.invalidateSize();
     map.fitBounds(L.latLngBounds(points), { paddingTopLeft: [pad, pad], paddingBottomRight: [pad, pad + roomForLegend], maxZoom: 13 });
-  }, [mapReady, issues, fit, category, status, navigate]);
+  }, [mapReady, issues, fit, category, status, division, navigate]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    const cluster = layerRef.current;
+    if (!mapReady || !map || !cluster) return undefined;
+    if (!heat) {
+      if (!map.hasLayer(cluster)) cluster.addTo(map);
+      return undefined;
+    }
+    if (!map.getPane("heat")) {
+      const pane = map.createPane("heat");
+      pane.style.zIndex = 450;
+      pane.style.filter = "blur(9px)";
+      pane.style.pointerEvents = "none";
+    }
+    const group = L.layerGroup();
+    withPosition.forEach((issue) => {
+      L.circleMarker([issue.lat, issue.lng], {
+        pane: "heat",
+        radius: 24,
+        stroke: false,
+        fillColor: "#e5392f",
+        fillOpacity: 0.2,
+        interactive: false,
+      }).addTo(group);
+    });
+    if (map.hasLayer(cluster)) map.removeLayer(cluster);
+    group.addTo(map);
+    return () => {
+      group.remove();
+      if (!map.hasLayer(cluster)) cluster.addTo(map);
+    };
+  }, [mapReady, issues, category, status, division, heat]);
 
   function locateMe() {
     const map = mapRef.current;
@@ -189,6 +226,7 @@ export default function LiveMap({ fit = "dhaka", className = "", category = "all
           {missing} {missing === 1 ? "report has" : "reports have"} no exact location, so no pin
         </p>
       )}
+      {heat && <p className="live-map__note live-map__note--heat">Heatmap: darker red means more reports in that area</p>}
       <ul className="live-map__legend" aria-label="Pin colours">
         {STATUSES.map((status) => (
           <li key={status.id}>
